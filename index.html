@@ -104,6 +104,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Gee
   <div id="seg"><button data-m="ssd">وزن طرح (SSD)</button><button data-m="wet">وزن مصرفی (رطوبت طبیعی)</button></div>
   <div class="chips" id="chips"></div><div id="extra"></div>
   <div id="report"></div>
+  <div id="pdfStat" style="display:none;text-align:center;margin:8px 0;font-size:13px;font-weight:bold"></div>
   <div id="pdfLink" style="display:none;text-align:center;margin:6px 0;font-size:12px"></div>
   <button class="btn" id="bPrint">ساخت و ذخیره PDF (A4)</button>
   <p class="hint">بعد از ساخت PDF، از منوی اشتراک‌گذاری «Save to Files» (ذخیره در فایل‌ها) یا چاپ را بزنید.</p>
@@ -519,23 +520,25 @@ function fallbackLink(blob, name) {
   const u = URL.createObjectURL(blob), box = $('#pdfLink');
   box.innerHTML = '<a href="' + u + '" target="_blank" download="' + name + '">باز کردن PDF در صفحه جدید</a><br><small>' + Lw('اگر باز شد، دکمه اشتراک‌گذاری مرورگر را بزنید و Save to Files را انتخاب کنید') + '</small>'; box.style.display = 'block';
 }
+function stat(t, bad) { const s = $('#pdfStat'); s.style.display = 'block'; s.style.color = bad ? '#8A2A22' : '#1F3A5F'; s.textContent = t; }
 async function savePDF() {
-  const b = $('#bPrint'), label = 'ساخت و ذخیره PDF (A4)'; b.disabled = true;
+  const b = $('#bPrint'), label = 'ساخت و ذخیره PDF (A4)'; b.disabled = true; stat('لمس شد؛ در حال ساخت PDF ...');
   try {
     if (!pdfCache || pdfCache.src !== last) {
       b.textContent = 'در حال ساخت PDF ...';
       await new Promise(r => setTimeout(r, 30));
-      const blob = await buildPDF(last, projVals(), last.v, cur);
+      const blob = await Promise.race([buildPDF(last, projVals(), last.v, cur), new Promise((_, rj) => setTimeout(() => rj(new Error('زمان ساخت PDF تمام شد')), 20000))]);
+      stat('PDF ساخته شد (' + Math.round(blob.size / 1024) + ' KB)');
       const name = 'mix-design-' + (cur === 'aci' ? 'ACI' : 'national') + '.pdf';
       pdfCache = { src: last, blob, name, file: new File([blob], name, { type: 'application/pdf' }), ready: false };
       fallbackLink(blob, name);
       b.textContent = 'PDF آماده شد — برای ذخیره/اشتراک بزنید'; pdfCache.ready = true; b.disabled = false;
-      try { if (await sharePDF(pdfCache.file, blob)) b.textContent = label; } catch (e) { /* مرورگر اجازه اشتراک خودکار نداد؛ با لمس بعدی انجام می‌شود */ }
+      try { if (await sharePDF(pdfCache.file, blob)) { b.textContent = label; stat('منوی اشتراک‌گذاری باز شد'); } else stat('اشتراک فایل در این مرورگر ممکن نیست؛ لینک «باز کردن PDF» را بزنید'); } catch (e) { stat('خودکار باز نشد (' + e.name + '). یک بار دیگر دکمه را بزنید'); /* مرورگر اجازه اشتراک خودکار نداد؛ با لمس بعدی انجام می‌شود */ }
       b.disabled = false; return;
     }
     try { if (!(await sharePDF(pdfCache.file, pdfCache.blob))) { window.open(URL.createObjectURL(pdfCache.blob), '_blank'); } b.textContent = label; }
-    catch (e) { if (e.name !== 'AbortError') { fallbackLink(pdfCache.blob, pdfCache.name); alert('اشتراک‌گذاری ممکن نشد؛ از لینک «باز کردن PDF» زیر دکمه استفاده کنید.'); } }
-  } catch (e) { alert('خطا در ساخت PDF: ' + e.message); b.textContent = label; }
+    catch (e) { if (e.name !== 'AbortError') { fallbackLink(pdfCache.blob, pdfCache.name); stat('اشتراک‌گذاری ممکن نشد (' + e.name + '). از لینک «باز کردن PDF» استفاده کنید', 1); } }
+  } catch (e) { stat('خطا: ' + e.message, 1); b.textContent = label; }
   b.disabled = false;
 }
 function onChange() { updateVis(); autoCube(); const v = collect(); store.set('v_' + cur, v); }
@@ -600,7 +603,7 @@ function init() {
   $('#projBody').addEventListener('input', () => { const o = {}; PROJECT.forEach(([k]) => o[k] = $('#p_' + k).value); store.set('proj', o); });
   $('#mAci').onclick = () => pick('aci'); $('#mNat').onclick = () => pick('nat');
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(b.dataset.back));
-  $('#bRun').onclick = run; $('#bEdit').onclick = () => show('sForm'); $('#bPrint').onclick = savePDF;
+  $('#bRun').onclick = run; $('#bEdit').onclick = () => show('sForm'); $('#bPrint').onclick = savePDF; window.addEventListener('error', e => { try { stat('خطای برنامه: ' + e.message, 1); } catch (x) { } });
   $('#bClear').onclick = () => { if (confirm('ورودی‌های این روش پاک شود؟')) { store.set('v_' + cur, null); renderForm(); } };
   document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; drawChips(); });
   $('#bProj').onclick = () => $('#projBox').classList.toggle('open');
@@ -616,7 +619,7 @@ const PERRE = /[\u0600-\u06FF]/;
 function loadIcon(svg) {
   return new Promise(res => {
     const s = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="30" height="30"', 'width="96" height="96"');
-    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); setTimeout(() => res(null), 1200);
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
   });
 }
@@ -626,7 +629,7 @@ async function buildPDF(o, p, v, method) {
   const mT = 2 * cm, mB = 2 * cm, mR = 1.5 * cm, mL = 1 * cm;
   const x1 = W - mR, cw = W - mR - mL;
   const NAVY = '#1F3A5F', FAINT = '#C3CBD9', SEC = '#EDF0F6', GR = '#E6E9EF', KEYC = '#E1E8F3', OFF = '#FBFAF7', INK = '#1d2736', REFC = '#44546A';
-  const icons = {}; for (const k of ['fc', 'wc', 'agg', 'fm']) icons[k] = await loadIcon(ICON[k]);
+  const icons = {}; const ks = ['fc', 'wc', 'agg', 'fm']; (await Promise.all(ks.map(k => loadIcon(ICON[k])))).forEach((im, i) => icons[ks[i]] = im);
   const pages = []; let cv, ctx, y;
   function newPage() { cv = document.createElement('canvas'); cv.width = W; cv.height = H; ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); pages.push(cv); y = mT; }
   newPage();
