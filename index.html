@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طرح اختلاط بتن</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="طرح اختلاط">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1F3A5F">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--navy:#1F3A5F;--navy2:#2E4C75;--gray:#6B7A90;--ink:#243044;--bg:#EFEEE9;--card:#F9F8F4;--line:rgba(31,58,95,.16);--soft:#E6E9EF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Geeza Pro","Vazirmatn",system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.7}
+.lt{font-size:11px;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.screen{display:none;padding:calc(env(safe-area-inset-top) + 0px) 14px calc(env(safe-area-inset-bottom) + 28px);max-width:640px;margin:0 auto}
+.screen.on{display:block}
+.top{margin:0 -14px 14px;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;background:linear-gradient(160deg,var(--navy),var(--navy2));color:#EEF1F6;display:flex;align-items:center;gap:10px}
+.top h1{font-size:15px;margin:0;font-weight:700}.top p{margin:0;font-size:11px;color:#C9D3E3}
+.top button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:9px;padding:6px 10px;font:inherit;font-size:12px}
+.hero{text-align:center;padding:22px 8px 10px}
+.hero img{width:92px;height:92px;border-radius:22px;box-shadow:0 6px 18px rgba(31,58,95,.25)}
+.hero h1{font-size:18px;color:var(--navy);margin:10px 0 2px}.hero p{margin:0;color:var(--gray);font-size:12px}
+.mcard{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;font:inherit;color:var(--ink);box-shadow:0 2px 8px rgba(31,58,95,.07)}
+.mcard b{display:block;font-size:15px;color:var(--navy);margin-bottom:2px}.mcard span{color:var(--gray);font-size:12px}
+.mcard .tag{display:inline-block;margin-top:8px;background:var(--soft);color:var(--navy);border-radius:8px;padding:1px 9px;font-size:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 4px;margin:0 0 12px;box-shadow:0 1px 5px rgba(31,58,95,.05)}
+.card h3{margin:0 0 8px;font-size:13.5px;color:var(--navy);display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(31,58,95,.1)}
+.fld:last-child{border-bottom:0}
+.fld label{flex:1 1 46%;font-size:12.5px;color:var(--ink);display:flex;align-items:center;gap:5px}
+.fld .ctl{flex:0 0 46%;display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.fld input,.fld select{width:100%;font:inherit;font-size:14px;padding:8px 8px;border:1px solid rgba(31,58,95,.25);border-radius:9px;background:#fff;color:var(--ink);text-align:center;min-width:0}
+.fld input::placeholder{font-size:10.5px;color:#9AA4B5}
+.fld .un{font-size:11px;color:var(--gray);white-space:nowrap}
+.fld.bad input,.fld.bad select{border-color:#B3392F;background:#FDF1EF}
+.btn{display:block;width:100%;border:0;border-radius:13px;padding:13px;font:inherit;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(160deg,var(--navy),var(--navy2));margin:6px 0}
+.btn.alt{background:var(--soft);color:var(--navy);font-weight:600;font-size:13px}
+#err{display:none;background:#FDF1EF;border:1px solid #E7B9B3;color:#8A2A22;border-radius:11px;padding:10px;margin:8px 0;font-size:12.5px}
+.pbox{display:none}.pbox.open{display:block}
+.proj{margin:0 0 12px}
+.proj>button{width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 14px;font:inherit;color:var(--navy);font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.chip .cl{font-size:11.5px;color:var(--gray)}.chip .cv{font-size:19px;font-weight:700;color:var(--navy);direction:ltr}.chip .cu{font-size:10px;color:var(--gray)}
+#seg{display:flex;background:var(--soft);border-radius:11px;padding:3px;margin:6px 0}
+#seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:7px;font:inherit;font-size:12px;color:var(--navy)}
+#seg button.on{background:#fff;box-shadow:0 1px 4px rgba(31,58,95,.18);font-weight:700}
+#extra{font-size:12px;color:var(--ink);text-align:center;margin:4px 0 12px}
+#report{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+.rh{background:var(--navy);color:#fff;text-align:center;padding:7px;border-radius:7px;font-weight:700;font-size:12.5px}
+.rc{text-align:center;color:var(--navy);font-weight:700;padding:6px 0;font-size:12px}
+.rb{border:1px solid var(--line);border-radius:8px;margin:7px 0;overflow:hidden;background:#FBFAF7}
+.rt{background:#EDF0F6;color:var(--navy);font-weight:700;font-size:12px;padding:4px 8px;display:flex;align-items:center;gap:5px}
+.g2{display:grid;grid-template-columns:1fr 1fr}
+.kv{display:flex;gap:6px;padding:4px 8px;border-top:1px solid rgba(31,58,95,.08);font-size:11.5px}.kv .k{color:var(--gray);white-space:nowrap}.kv .vv{font-weight:600}
+.r{display:grid;grid-template-columns:1fr auto;grid-template-areas:"a b" "d d" "e e";gap:1px 8px;padding:6px 8px;border-top:1px solid rgba(31,58,95,.08);font-size:11.5px}
+.r.hd{display:none}.r.key{background:#E6ECF5}
+.r .c1{grid-area:a;font-weight:700}.r .c2{grid-area:b;font-weight:700;direction:ltr;text-align:left}.r .c3{display:none}
+.r .c4{grid-area:d;color:var(--ink)}.r .c5{grid-area:e;color:var(--gray);font-size:10px}
+.warn{background:#FDF1EF;color:#8A2A22;padding:6px 8px;font-size:11.5px;border-top:1px solid #E7B9B3}
+.rn{font-size:10px;color:var(--gray);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:8px}
+.sig{border:1px solid var(--line);border-radius:8px;margin-top:8px;padding:8px;min-height:50px;font-size:11px}
+.hint{font-size:11px;color:var(--gray);text-align:center;margin:6px 0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .r{padding:2px 4px!important}.rb{margin:4px 0!important}.rt{padding:2px 6px!important}.kv{padding:2px 6px!important}.rn{margin-top:4px!important;padding:3px 6px!important}.sig{min-height:34px!important;margin-top:4px!important}.rc{padding:2px 0!important}.rh{padding:4px!important}
+  @page{size:A4;margin:2cm 1.5cm 2cm 1cm}
+  html,body{background:#fff;font-size:9pt}
+  .screen{display:none!important}#sRes{display:block!important;padding:0;max-width:none}
+  #sRes>*:not(#report){display:none!important}
+  #report{border:0;padding:0;margin:0}
+  .lt{font-size:7pt}
+  .rh{font-size:11pt}.rc{font-size:9pt}.rt{font-size:9pt}.kv{font-size:8pt}
+  .r{grid-template-columns:19% 11% 6% 44% 20%;grid-template-areas:"a b c d e";font-size:8pt;gap:0 4px;break-inside:avoid}
+  .r.hd{display:grid;background:#E6E9EF;font-size:8pt}
+  .r .c2{direction:ltr;text-align:center;font-size:7.5pt}.r .c3{display:block;font-size:7pt;text-align:center}
+  .r .c5{font-size:6pt;color:#44546A}
+  .rn{font-size:6pt}.warn{font-size:8pt}.rb{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="sHome" class="screen">
+  <div class="hero"><img src="apple-touch-icon.png" alt=""><h1>طرح اختلاط بتن</h1><p>انتخاب روش، ورود مشخصات، دریافت وزن اجزا و گزارش PDF</p></div>
+  <button class="mcard" id="mAci"><b><span class="lt" style="font-size:14px">ACI 211.1-22</span></b><span>روش حجم مطلق آیین‌نامه آمریکا — ویرایش 2022</span><br><span class="tag">آب، سیمان، شن، ماسه با اصلاح رطوبت</span></button>
+  <button class="mcard" id="mNat"><b>روش ملی طرح مخلوط بتن ایران</b><span>نشریه ض-479 مرکز تحقیقات ساختمان و مسکن</span><br><span class="tag">ماسه، شن نخودی و شن بادامی جدا</span></button>
+  <div class="proj"><button id="bProj">مشخصات پروژه و منابع (برای سربرگ گزارش)</button>
+    <div class="card pbox" id="projBox" style="margin-top:8px"><div id="projBody"></div></div></div>
+  <p class="hint">همه محاسبات روی همین گوشی انجام می‌شود؛ بدون حساب کاربری و بدون اینترنت.</p>
+</div>
+<div id="sForm" class="screen">
+  <div class="top"><button data-back="sHome">بازگشت</button><div><h1 id="fTitle"></h1><p id="fSub"></p></div></div>
+  <div id="formBody"></div>
+  <div id="err"></div>
+  <button class="btn" id="bRun">محاسبه طرح اختلاط</button>
+  <button class="btn alt" id="bClear">پاک‌کردن ورودی‌ها</button>
+</div>
+<div id="sRes" class="screen">
+  <div class="top"><button data-back="sForm" id="bEdit">ویرایش</button><div><h1>نتیجه طرح برای 1 مترمکعب بتن</h1><p>وزن‌ها بر حسب کیلوگرم</p></div></div>
+  <div id="seg"><button data-m="ssd">وزن طرح (SSD)</button><button data-m="wet">وزن مصرفی (رطوبت طبیعی)</button></div>
+  <div class="chips" id="chips"></div><div id="extra"></div>
+  <div id="report"></div>
+  <button class="btn" id="bPrint">ذخیره / چاپ PDF (A4)</button>
+  <p class="hint">در آیفون: بعد از زدن دکمه، با دو انگشت صفحه پیش‌نمایش را باز کنید (zoom) تا PDF شود، سپس «Save to Files».</p>
+  <button class="btn alt" data-back="sHome">بازگشت به انتخاب روش</button>
+</div>
+<script>
+'use strict';
+// ===== helpers
+const PSI = 145.0377, LB = 0.593276;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const num = x => (x === '' || x === null || x === undefined || isNaN(+x)) ? null : +x;
+const or = (x, d) => (num(x) === null ? d : +x);
+const f1 = (x, n = 1) => (+x).toFixed(n);
+// 1-based MATCH type 1 on ascending array: last index with arr[i] <= x
+function matchAsc(x, arr) { let k = 0; for (let i = 0; i < arr.length; i++) if (arr[i] <= x) k = i + 1; return k || 1; }
+
+// ===== ACI PRC-211.1-22 data (page numbers are printed pages; PDF = printed + 2)
+const ACI = {
+  sizes: [9.5, 12.5, 19, 25, 37.5, 50, 75],
+  non: [[350, 335, 315, 300, 275, 260, 220], [385, 365, 340, 325, 300, 285, 245], [400, 375, 350, 330, 305, 290, 255], [410, 385, 360, 340, 315, 300, 270]],
+  ae: [[305, 295, 280, 270, 250, 240, 205], [340, 325, 305, 295, 275, 265, 225], [355, 335, 315, 300, 280, 270, 240], [365, 345, 325, 310, 290, 280, 260]],
+  entr: [3, 2.5, 2, 1.5, 1, 0.5, 0.3],
+  airF1: [6, 5.5, 5, 4.5, 4.5, 4, 3.5], airF23: [7.5, 7, 6, 6, 5.5, 5, 4.5],
+  mids: [1.5 * 25.4, 3.5 * 25.4, 5.5 * 25.4, 6.5 * 25.4],
+  str: [2000, 3000, 4000, 5000, 6000, 7000],
+  wNon: [0.82, 0.68, 0.57, 0.48, 0.41, 0.34], wAe: [0.74, 0.59, 0.48, 0.40, 0.33, 0.33],
+  fmT: [2.4, 2.6, 2.8, 3.0],
+  bulk: [[0.50, 0.48, 0.46, 0.44], [0.59, 0.57, 0.55, 0.53], [0.66, 0.64, 0.62, 0.60], [0.71, 0.69, 0.67, 0.65], [0.75, 0.73, 0.71, 0.69], [0.78, 0.76, 0.74, 0.72], [0.82, 0.80, 0.78, 0.76]],
+  S: { 'S0': [null, 2500], 'S1': [0.50, 4000], 'S2': [0.45, 4500], 'S3-Opt1': [0.45, 4500], 'S3-Opt2': [0.40, 5000] },
+  F: { 'F0': [null, 2500], 'F1': [0.55, 3500], 'F2': [0.45, 4500], 'F3': [0.40, 5000], 'F3-plain': [0.45, 4500] },
+  W: { 'W0': [null, 2500], 'W1': [null, 2500], 'W2': [0.50, 4000] },
+  C: { 'C0': [null, 2500], 'C1': [null, 2500], 'C2': [0.40, 5000] }
+};
+function calcACI(v) {
+  const o = { params: [], mix: [], checks: [], warns: [] };
+  const fcc = v.stype === 'مکعب' ? v.fc * or(v.cubef, 0.8) : v.fc;
+  const fcpsi = fcc * PSI;
+  const hasd = v.hasdata === 'بله' && or(v.ntests, 0) >= 15;
+  const n = or(v.ntests, 30), s = or(v.sdev, 0);
+  const k = n >= 30 ? 1 : n >= 25 ? 1.03 - 0.03 * (n - 25) / 5 : n >= 20 ? 1.08 - 0.05 * (n - 20) / 5 : 1.16 - 0.08 * (n - 15) / 5;
+  const ks = k * s * PSI;
+  const fa1 = fcpsi < 3000 ? fcpsi + 1000 : fcpsi <= 5000 ? fcpsi + 1200 : 1.1 * fcpsi + 700;
+  const fa2 = fcpsi <= 5000 ? Math.max(fcpsi + 1.34 * ks, fcpsi + 2.33 * ks - 500) : Math.max(fcpsi + 1.34 * ks, 0.9 * fcpsi + 2.33 * ks);
+  const fcr = hasd ? fa2 : fa1, fcrm = fcr / PSI;
+  const dmax = +v.dmax, sidx = ACI.sizes.indexOf(dmax);
+  const ae = (v.aein === 'بله' || v.expF !== 'F0') ? 1 : 0;
+  const entr = ACI.entr[sidx];
+  const airF = v.expF === 'F1' ? ACI.airF1[sidx] : v.expF === 'F0' ? 0 : ACI.airF23[sidx];
+  const air = ae === 0 ? entr : (airF > 0 ? airF : or(v.airt, 5));
+  const slump = +v.slump;
+  const sc = clamp(slump, ACI.mids[0], ACI.mids[3]);
+  const ridx = Math.min(3, matchAsc(sc, ACI.mids));
+  const tab = (ae ? ACI.ae : ACI.non).map(r => r.map(x => x * LB));
+  const w1 = tab[ridx - 1][sidx], w2 = tab[ridx][sidx];
+  const w0 = w1 + (w2 - w1) * (sc - ACI.mids[ridx - 1]) / (ACI.mids[ridx] - ACI.mids[ridx - 1]);
+  const a1 = v.round === 'بله' ? -8 : 0;
+  const a2 = v.adm === 'WRA' ? -5 : v.adm === 'HRWRA' ? -12 : 0;
+  const a3 = v.msand === 'بله' ? 5 : 0;
+  const a4 = -3 * or(v.fa, 0) / 10, a5 = -5 * or(v.sl, 0) / 10;
+  const a6 = 2 * (or(v.temp, 23) - 23) * 1.8 / 10;
+  const atot = a1 + a2 + a3 + a4 + a5 + a6;
+  const W = w0 * (1 + atot / 100);
+  const fcrc = clamp(fcr, 2000, 7000);
+  const si = Math.min(5, matchAsc(fcrc, ACI.str));
+  const wt = ae ? ACI.wAe : ACI.wNon;
+  const wcs = wt[si - 1] + (wt[si] - wt[si - 1]) * (fcrc - ACI.str[si - 1]) / 1000;
+  const g = (G, key) => (ACI[G][key][0] === null ? 99 : ACI[G][key][0]);
+  const wS = g('S', v.expS), wF = g('F', v.expF), wW = g('W', v.expW), wC = g('C', v.expC);
+  const wdur = Math.min(wS, wF, wW, wC);
+  const fmin = Math.max(ACI.S[v.expS][1], ACI.F[v.expF][1], ACI.W[v.expW][1], ACI.C[v.expC][1]);
+  const wcm = Math.min(wcs, wdur);
+  const c1 = W / wcm, C = Math.max(c1, or(v.mincm, 0)), wcmr = W / C;
+  const FA = C * or(v.fa, 0) / 100, SL = C * or(v.sl, 0) / 100, CEM = C - FA - SL;
+  const fm = +v.fm, fmc = clamp(fm, 2.4, 3.0), fidx = Math.min(3, matchAsc(fmc, ACI.fmT));
+  const B = ACI.bulk[sidx];
+  const bv = B[fidx - 1] + (B[fidx] - B[fidx - 1]) * (fmc - ACI.fmT[fidx - 1]) / 0.2;
+  const bva = bv * or(v.bulkf, 1), CD = bva * +v.crod, CS = CD * (1 + +v.cabs / 100);
+  const ADM = C * or(v.dose, 0) / 100;
+  const V = W / 1000 + CEM / (+v.sgc * 1000) + FA / (or(v.sgfa, 2.3) * 1000) + SL / (or(v.sgsl, 2.9) * 1000) + CS / (+v.csg * 1000) + air / 100 + ADM / (or(v.admsg, 1.1) * 1000);
+  const VF = 1 - V, FS = VF * +v.fsg * 1000;
+  const bCS = CS * (1 + +v.cmc / 100) / (1 + +v.cabs / 100), bFS = FS * (1 + +v.fmc / 100) / (1 + +v.fabs / 100);
+  const bW = W - (bCS - CS) - (bFS - FS);
+  const DENS = W + CEM + FA + SL + CS + FS + ADM;
+  const share = (+v.peap + +v.almp) > 0 ? +v.peap / (+v.peap + +v.almp) : 0;
+  const pea = CS * share, alm = CS * (1 - share), bpea = bCS * share, balm = bCS * (1 - share);
+  if (VF <= 0) o.warns.push('حجم ماسه منفی شد؛ ورودی‌ها را بازبینی کنید');
+  if (fm < 2.4 || fm > 3.0) o.warns.push('مدول نرمی ماسه خارج از محدوده جدول 5.3.6 (2.40 تا 3.00) است؛ با احتیاط استفاده شود');
+  if (fcr > 7000) o.warns.push('f′cr بیش از 7000 psi است؛ جدول 5.3.4 کاربرد ندارد');
+  if (fcpsi < fmin) o.warns.push('f′c کمتر از حداقل مقاومت لازم برای رده‌های دوام است');
+  if (bW < 0) o.warns.push('آب مصرفی منفی شد؛ رطوبت دانه‌ها را بررسی کنید');
+  if (slump > 175 || slump < 25) o.warns.push('اسلامپ خارج از بازه 25 تا 175 mm جدول آب است');
+  const durGov = wdur < wcs;
+  const dstr = ae ? 'هوادار' : 'بدون هوا';
+  o.title = 'ACI PRC-211.1-22 (روش حجم مطلق)';
+  o.params = [
+    ['مقاومت f′c / f′cr', f1(fcc) + ' / ' + f1(fcrm), 'MPa', hasd ? 'با سابقه آماری (s و n): بزرگتر دو رابطه جدول 4.7.4.4' : 'بدون سابقه آماری: f′c + افزایش جدول 4.7.4.1 (f′c ' + (fcpsi < 3000 ? '< 3000 psi: +1000' : fcpsi <= 5000 ? '3000 تا 5000 psi: +1200' : '> 5000 psi: 1.1f′c + 700') + ')', 'جدول 4.7.4.1 و 4.7.4.4، ص 10'],
+    ['اسلامپ', f1(slump, 0), 'mm', 'مقدار هدف پروژه؛ آب با درون‌یابی بین ردیف‌های جدول 5.3.3 خوانده شد', 'جدول 5.3.1 ص 14؛ جدول 5.3.3 ص 15'],
+    ['اندازه اسمی Dmax', f1(dmax, 1), 'mm', 'بزرگترین اندازه اقتصادی که از 1/5 بعد قالب، 1/3 ضخامت دال و 3/4 فاصله آرماتورها بیشتر نباشد', 'بند 5.3.2 ص 14'],
+    ['هوای کل', f1(air, 1), '%', ae ? 'بتن ' + dstr + (airF > 0 ? ': هوای لازم رده ' + v.expF : ': هدف کاربر') : 'بتن بدون هوا: هوای محبوس جدول 5.3.3 برای Dmax ' + f1(dmax, 1), 'جدول 5.3.3 ص 15؛ جدول 4.7.3.1 ص 9'],
+    ['w/cm حاکم', f1(wcm, 3), '', 'از مقاومت (جدول 5.3.4) = ' + f1(wcs, 3) + ' و از دوام = ' + (wdur >= 99 ? 'بدون حد' : f1(wdur, 2)) + '؛ حاکم: ' + (durGov ? 'دوام' : 'مقاومت'), 'جدول 5.3.4 ص 16؛ جداول 4.7.3a-d ص 8-9'],
+    ['مدول نرمی ماسه', f1(fm, 2), '', 'ورودی جدول 5.3.6 برای حجم کپه‌ای درشت‌دانه', 'جدول 5.3.6 ص 16'],
+    ['حجم کپه‌ای درشت‌دانه', f1(bva, 3), 'm³/m³', 'جدول 5.3.6 بر حسب Dmax و FM؛ × وزن واحد حجم خشک میل‌خورده ' + f1(+v.crod, 0) + ' = ' + f1(CD, 0) + ' kg/m³', 'جدول 5.3.6 ص 16']
+  ];
+  o.mix = [
+    ['آب اختلاط', W, bW, 'آب پایه ' + f1(w0) + ' kg/m³ از جدول 5.3.3 (' + dstr + ') با اصلاح ' + f1(atot) + '%؛ ستون مصرفی پس از اصلاح رطوبت دانه‌ها', 'جدول 5.3.3 و 5.3.3.1 ص 15', 1],
+    ['سیمان پرتلند', CEM, CEM, 'مواد سیمانی = آب ÷ w/cm = ' + f1(W) + ' ÷ ' + f1(wcm, 3) + (C > c1 + 0.01 ? ' (حداقل مشخصات حاکم شد)' : ''), 'بند 5.3.5 ص 16', 1],
+    ['خاکستر بادی', FA, FA, 'جایگزین سیمان: ' + f1(or(v.fa, 0), 0) + '% وزن مواد سیمانی', 'جدول 5.3.3.1 ص 15', 0],
+    ['سرباره', SL, SL, 'جایگزین سیمان: ' + f1(or(v.sl, 0), 0) + '% وزن مواد سیمانی', 'جدول 5.3.3.1 ص 15', 0],
+    ['درشت‌دانه کل', CS, bCS, 'حجم کپه‌ای × وزن واحد حجم خشک × (1 + جذب ' + f1(+v.cabs, 1) + '%)', 'بند 5.3.6 ص 16', 1],
+    ['شن نخودی', pea, bpea, 'سهم نخودی ' + f1(share * 100, 0) + '% از درشت‌دانه (درصد وزنی کاربر؛ ACI تقسیم‌بندی ندارد)', 'ورودی کاربر', 0],
+    ['شن بادامی', alm, balm, 'سهم بادامی ' + f1((1 - share) * 100, 0) + '% از درشت‌دانه', 'ورودی کاربر', 0],
+    ['ماسه', FS, bFS, 'حجم باقی‌مانده در حجم مطلق (' + f1(VF * 1000, 0) + ' dm³) × چگالی SSD ' + f1(+v.fsg, 3), 'بند 5.3.7 ص 16', 1],
+    ['افزودنی شیمیایی', ADM, ADM, 'مصرف ' + f1(or(v.dose, 0), 2) + '% وزن مواد سیمانی', 'ورودی کاربر', 0]
+  ];
+  o.sum = { W, bW, CEM, FA, SL, ADM, AG: CS + FS, FS, CS, pea, alm, bFS, bCS, bpea, balm, DENS, wcm, air, fcrm, fcc };
+  o.checks = [['وزن مخصوص بتن تازه', f1(DENS, 0) + ' kg/m³'], ['مواد سیمانی کل / w/cm واقعی', f1(C, 0) + ' kg/m³ / ' + f1(wcmr, 3)], ['سهم ماسه از کل سنگدانه', f1(FS / (FS + CS) * 100, 1) + '%']];
+  o.notes = 'مرجع: ACI PRC-211.1-22، Selecting Proportions for Normal-Density and High-Density Concrete (2022)، روش حجم مطلق. صفحه‌ها چاپی است (PDF = چاپی + 2). تقسیم درشت‌دانه به نخودی و بادامی در ACI نیست و با درصد وزنی کاربر انجام شده. نتیجه برآورد اولیه برای نمونه آزمایشی است.';
+  return o;
+}
+
+// ===== Iranian national method (BHRC S-479, 1388) data
+const NAT = {
+  fcs: [16, 20, 25, 30, 35, 40],
+  S: { 'الف': [2.5, 3, 3.5, 4, 4, 4.5], 'ب': [3.5, 4, 4.5, 5, 5, 5.5], 'ج': [4.5, 5, 5.5, 6, 6, 6.5] },
+  fig1: { '325-R': [41.2, 38.3, 34.6, 30.4, 26.2, 22.4, 19.2, 17.1], '325-C': [46.0, 42.7, 38.4, 33.9, 29.2, 24.9, 21.3, 19.0], '425-R': [49.3, 46.0, 41.5, 36.3, 30.9, 26.4, 22.2, 19.8], '425-C': [54.1, 50.5, 45.5, 40.1, 34.6, 29.2, 25.0, 21.5], '525-R': [56.9, 53.3, 48.8, 43.3, 37.3, 31.4, 25.7, 21.7], '525-C': [60.9, 58.1, 53.5, 48.4, 41.9, 35.4, 29.0, 24.2] },
+  sieves: [0.15, 0.3, 0.6, 1.18, 2.36, 4.75, 9.5, 19, 25, 37.5],
+  grad: {
+    '9.5': { C: [11.9, 24.0, 37.3, 51.5, 66.6, 82.8, 100], B: [6.6, 14.2, 24.5, 36.7, 53.5, 74.3, 100], A: [2.5, 6.4, 12.9, 22.1, 37.5, 62.2, 100] },
+    '19': { C: [9.8, 20.2, 31.4, 42.8, 55.6, 69.3, 84.1, 100], B: [4.8, 10.7, 17.8, 27.5, 39.6, 54.9, 75.0, 100], A: [1.3, 3.8, 7.6, 13.4, 23.2, 38.2, 62.3, 100] },
+    '25': { C: [9.1, 18.6, 29.3, 40.3, 52.2, 65.3, 78.7, 93.7, 100], B: [4.3, 9.6, 16.3, 24.5, 35.0, 49.4, 66.9, 89.5, 100], A: [1.3, 3.3, 6.1, 11.0, 19.1, 31.7, 51.7, 82.9, 100] },
+    '37.5': { C: [8.3, 17.2, 26.9, 36.8, 47.7, 59.8, 72.2, 85.8, 91.3, 100], B: [3.6, 8.1, 14.0, 20.5, 30.2, 42.2, 57.1, 76.4, 85.3, 100], A: [1.0, 2.4, 4.7, 8.5, 14.5, 24.1, 39.5, 63.7, 76.5, 100] }
+  },
+  curves: { 'A (درشت)': ['A', 'A'], 'ناحیه 1 (بین A و B)': ['A', 'B'], 'B (متوسط)': ['B', 'B'], 'ناحیه 2 (بین B و C)': ['B', 'C'], 'C (ریز)': ['C', 'C'] },
+  water: { '6-S1': [273.10, -23.85], '6-S2': [304.33, -26.58], '6-S3': [328.77, -28.88], '6-S4': [342.34, -30.08], '7-S1': [305.73, -26.66], '7-S2': [341.23, -29.82], '7-S3': [366.68, -31.72], '7-S4': [381.9, -33.08] },
+  vaD: [9.5, 12.5, 19, 25, 37.5], vaLo: [1.5, 1.25, 1.0, 0.75, 0.5], vaHi: [3.0, 2.5, 2.0, 1.5, 1.0],
+  cdens: { 'پرتلند تیپ 1': 3.15, 'پرتلند تیپ 2': 3.15, 'پرتلند تیپ 5': 3.15, 'پرتلند پوزولانی': 3.0, 'پرتلند سرباره‌ای': 3.05, 'پرتلند آهکی': 3.10 }
+};
+function calcNat(v) {
+  const o = { params: [], mix: [], checks: [], warns: [] };
+  const fcc = v.stype === 'مکعب' ? v.fc * or(v.cubef, 0.8) : +v.fc;
+  const usedStats = v.hasdata === 'بله';
+  const n = or(v.ntests, 30);
+  const Sstat = n < 30 ? or(v.sdev, 0) * (0.75 + Math.sqrt(2 / n)) : or(v.sdev, 0);
+  const ti = matchAsc(Math.max(fcc, 16), NAT.fcs) - 1;
+  const Stab = v.grade ? NAT.S[v.grade][ti] : 0;
+  const S = Math.max(2.5, usedStats ? Sstat : Stab);
+  const fcm = Math.max(fcc + 1.34 * S + 1.5, fcc + 2.33 * S - 4);
+  const key = v.ccls + '-' + (v.shape === 'گردگوشه' ? 'R' : 'C');
+  const arr = NAT.fig1[key];
+  const fcmc = clamp(fcm, arr[7], arr[0]);
+  let ix = 0; for (let i = 0; i < 8; i++) if (arr[i] >= fcmc) ix = i + 1; ix = Math.min(7, Math.max(1, ix));
+  const wc0 = 0.35 + 0.05 * (ix - 1) + (arr[ix - 1] - fcmc) / (arr[ix - 1] - arr[ix]) * 0.05;
+  const airi = or(v.airi, 0);
+  const manual = num(v.wcman);
+  const wc1 = (manual !== null ? manual : wc0) * (manual !== null ? 1 : (1 - 0.04 * airi));
+  const wcmax = num(v.wcmax);
+  const wc = Math.min(wc1, wcmax === null ? 9 : wcmax);
+  const gov = manual !== null ? 'مقدار دستی کاربر' : (wcmax !== null && wcmax < wc1 ? 'دوام' : 'مقاومت');
+  const dm = String(+v.dmax);
+  const [lo, hi] = NAT.curves[v.curve];
+  const pass = NAT.sieves.map((_, j) => (NAT.grad[dm][lo].concat(Array(10).fill(100))[j] + NAT.grad[dm][hi].concat(Array(10).fill(100))[j]) / 2);
+  const ret = pass.map(p => 100 - p);
+  const FMt = (ret.slice(0, 8).reduce((a, b) => a + b, 0) + ret[9]) / 100;
+  const pt = pass[5] / 100;
+  const sandov = num(v.sandov);
+  const P = sandov === null ? pt : sandov / 100;
+  const sfm = or(v.sfm, 3.0);
+  const fcq = (FMt - pt * sfm) / (1 - pt);
+  const fmm = sandov === null ? FMt : P * sfm + (1 - P) * fcq;
+  const fmw = clamp(fmm, 3.25, 6.69);
+  const fig = v.shape === 'گردگوشه' ? '6' : '7';
+  const [wa, wb] = NAT.water[fig + '-' + v.slump];
+  const w0 = wa + wb * fmw;
+  const admred = or(v.admred, 0);
+  const w1 = w0 * (1 - 2.5 * airi / 100), w2 = w1 * (1 - admred / 100);
+  const fa = or(v.fa, 0), sf = or(v.sf, 0);
+  const kfa = +v.ccls === 325 ? 0.2 : 0.4, ksf = v.sfk1 === 'بله' ? 1 : 2;
+  const kf = 1 + kfa * fa / 100 + ksf * sf / 100;
+  const b0 = w2 / wc;
+  const w3 = Math.max(0, b0 - 350) / 10 * or(v.kce, 1.5);
+  const wf = w2 + w3;
+  const be0 = wf / wc;
+  const cmin = num(v.cmin), cmax = num(v.cmax);
+  const be = Math.min(cmax === null ? 1e5 : cmax, Math.max(cmin === null ? 0 : cmin, be0));
+  const C = be / kf, FA = C * fa / 100, SF = C * sf / 100, ADM = C * or(v.dose, 0) / 100;
+  const sgc = or(v.sgc, NAT.cdens[v.ctype] || 3.15);
+  const dmn = +v.dmax;
+  const vi = matchAsc(dmn, NAT.vaD) - 1;
+  const vau = v.wkb === 'زیاد' ? NAT.vaLo[vi] : NAT.vaHi[vi];
+  const air = vau + airi;
+  const Vag = 1000 - (C / sgc + wf + FA / or(v.sgfa, 2.3) + SF / or(v.sgsf, 2.2) + ADM / or(v.admsg, 1.1) + air * 10);
+  const Vs = P * Vag, Vcg = (1 - P) * Vag;
+  const sp = (+v.peap + +v.almp) > 0 ? +v.peap / (+v.peap + +v.almp) : 0;
+  const vp = v.basis === 'حجمی' ? sp : (sp / +v.sgp) / (sp / +v.sgp + (1 - sp) / +v.sga);
+  const FS = Vs * +v.sgs, PS = Vcg * vp * +v.sgp, AS = Vcg * (1 - vp) * +v.sga, AG = FS + PS + AS;
+  const bFS = FS * (1 + +v.mcs / 100) / (1 + +v.abss / 100), bPS = PS * (1 + +v.mcp / 100) / (1 + +v.absp / 100), bAS = AS * (1 + +v.mca / 100) / (1 + +v.absa / 100);
+  const fwc = (bFS - FS) + (bPS - PS) + (bAS - AS);
+  const wadd = wf - fwc;
+  const dens = C + FA + SF + ADM + wf + AG;
+  if (Vag <= 0) o.warns.push('حجم سنگدانه منفی شد؛ ورودی‌ها را بازبینی کنید');
+  if (fmm < 3.25 || fmm > 6.69) o.warns.push('FM مخلوط خارج از 3.25 تا 6.69 است؛ مقدار حدی در منحنی آب استفاده شد');
+  if (manual === null && fcm > arr[0]) o.warns.push('fcm بیش از ظرفیت منحنی است؛ w/c = 0.35 گرفته شد (سیمان قوی‌تر یا افزودنی لازم است)');
+  if (manual === null && fcm < arr[7]) o.warns.push('fcm کمتر از انتهای منحنی است؛ w/c = 0.70 گرفته شد');
+  if (fa > 33 || sf > 11) o.warns.push('درصد جایگزین از حد مجاز (33% و 11%) بیشتر است؛ مازاد در k منظور نمی‌شود');
+  if (cmin !== null && be0 < cmin) o.warns.push('حداقل مواد سیمانی حاکم شد؛ w/c واقعی کمتر از مقدار طرح است');
+  if (cmax !== null && be0 > cmax) o.warns.push('حداکثر مواد سیمانی حاکم شد؛ مقاومت را کنترل کنید');
+  if (wadd < 0) o.warns.push('آب مصرفی منفی شد؛ رطوبت دانه‌ها را بررسی کنید');
+  if (usedStats && n < 15) o.warns.push('تعداد نمونه آماری کمتر از 15 است؛ جدول 1-3 مطمئن‌تر است');
+  o.title = 'روش ملی طرح مخلوط بتن ایران (ض-479)';
+  o.params = [
+    ['مقاومت fc / fcm', f1(fcc) + ' / ' + f1(fcm), 'N/mm²', 'fcm = بزرگترین دو رابطه با S = ' + f1(S, 2) + (usedStats ? ' (از آمار پروژه)' : ' (جدول 1-3، رتبه کارگاه ' + v.grade + ')'), 'روابط 1-3 و 2-3 ص 7؛ جدول 1-3 ص 10؛ جدول 2-3 ص 11'],
+    ['نسبت آب به سیمان', f1(wc, 3), '', manual !== null ? 'مقدار دستی کاربر؛ مقدار منحنی ' + f1(wc0, 3) : 'از شکل 1-4 برای سیمان ' + v.ccls + ' و دانه ' + v.shape + ' در fcm' + (airi ? ' با 4% کاهش به ازای هر 1% هوای عمدی' : '') + '؛ حاکم: ' + gov, 'شکل 1-4 ص 13؛ بند 1-4 ص 12'],
+    ['منحنی دانه‌بندی / FM', v.curve + ' / ' + f1(fmm, 2), '', 'Dmax ' + v.dmax + ' mm؛ FM = جمع مانده روی 9 الک ÷ 100' + (sandov !== null ? '؛ ماسه دستی با FM ماسه ' + f1(sfm, 1) : ''), 'شکل‌های 2-4 تا 5-4 ص 15 و 16'],
+    ['سهم حجمی ماسه', f1(P * 100, 1), '%', sandov !== null ? 'مقدار دستی کاربر' : 'عبوری از الک 4.75 mm در منحنی هدف', 'بند 5-4 ص 22'],
+    ['هوای کل', f1(air, 2), '%', 'هوای ناخواسته جدول 3-4 (' + (v.wkb === 'زیاد' ? 'حد پایین' : 'حد بالا') + ' برای کارایی ' + v.wkb + ') = ' + f1(vau, 2) + (airi ? ' + هوای عمدی ' + f1(airi, 1) : ''), 'جدول 3-4 ص 22']
+  ];
+  o.mix = [
+    ['آب آزاد', wf, wadd, 'منحنی شکل ' + fig + '-4 رده ' + v.slump + ' در FM ' + f1(fmw, 2) + ' = ' + f1(w0) + (airi ? '؛ هوا −' + f1(2.5 * airi, 1) + '%' : '') + (admred ? '؛ کاهنده −' + admred + '%' : '') + (w3 > 0 ? '؛ عیار بالا +' + f1(w3) : '') + '؛ ستون مصرفی پس از اصلاح رطوبت', 'شکل 6-4 ص 17؛ شکل 7-4 ص 18؛ ص 19', 1],
+    ['سیمان پرتلند', C, C, 'آب آزاد ÷ w/c ' + (kf > 1 ? '÷ k = ' + f1(wf, 1) + ' ÷ ' + f1(wc, 3) + ' ÷ ' + f1(kf, 3) : '= ' + f1(wf, 1) + ' ÷ ' + f1(wc, 3)), 'رابطه 1-4 ص 19', 1],
+    ['خاکستر بادی', FA, FA, fa ? fa + '% وزن سیمان با k = ' + kfa : 'استفاده نشده', 'جدول 1-4 ص 20', 0],
+    ['دوده سیلیسی', SF, SF, sf ? sf + '% وزن سیمان با k = ' + ksf : 'استفاده نشده', 'جدول 2-4 ص 21', 0],
+    ['ماسه', FS, bFS, 'سهم حجمی ' + f1(P * 100, 1) + '% × حجم سنگدانه ' + f1(Vag, 0) + ' dm³ × چگالی SSD ' + f1(+v.sgs, 3), 'بند 5-4 ص 22', 1],
+    ['شن نخودی', PS, bPS, 'سهم ' + f1(sp * 100, 0) + '% درشت‌دانه (' + (v.basis === 'حجمی' ? 'حجمی' : 'وزنی تبدیل‌شده به حجم') + ')', 'ورودی کاربر؛ رابطه 2-4 ص 22', 0],
+    ['شن بادامی', AS, bAS, 'سهم ' + f1((1 - sp) * 100, 0) + '% درشت‌دانه', 'ورودی کاربر؛ رابطه 2-4 ص 22', 0],
+    ['سنگدانه کل', AG, bFS + bPS + bAS, 'حجم = 1000 − (سیمان + آب + جایگزین‌ها + هوا) = ' + f1(Vag, 1) + ' dm³', 'رابطه 2-4 ص 22', 1],
+    ['افزودنی شیمیایی', ADM, ADM, 'مصرف ' + f1(or(v.dose, 0), 2) + '% وزن سیمان', 'ص 19', 0]
+  ];
+  o.sum = { W: wf, bW: wadd, CEM: C, FA, SL: SF, ADM, AG, FS, CS: PS + AS, pea: PS, alm: AS, bFS, bCS: bPS + bAS, bpea: bPS, balm: bAS, DENS: dens, wcm: wc, air, fcrm: fcm, fcc };
+  o.checks = [['وزن مخصوص بتن تازه', f1(dens, 0) + ' kg/m³'], ['نسبت وزنی ماسه : نخودی : بادامی', f1(FS / AG * 100, 1) + ' : ' + f1(PS / AG * 100, 1) + ' : ' + f1(AS / AG * 100, 1) + ' %'], ['FM مخلوط', f1(fmm, 2)]];
+  o.notes = 'مرجع: روش ملی طرح مخلوط بتن، نشریه ض-479 مرکز تحقیقات ساختمان و مسکن، چاپ دوم 1388. مقادیر شکل‌ها از روی نمودار کتاب خوانده شده (دقت ±1 N/mm² و ±2 kg/m³). نتیجه برآورد اولیه برای نمونه آزمایشی است و باید با آزمایش اسلامپ و مقاومت تأیید شود.';
+  return o;
+}
+
+
+</script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const Lw = s => esc(s).replace(/([A-Za-z0-9′²³][A-Za-z0-9′²³.,:\/%+\-×÷=]*)/g, '<span class="lt">$1</span>');
+const YN = ['بله', 'خیر'];
+const FCL = [10, 16, 20, 25, 30, 35, 40, 45, 50];
+const FMS = Array.from({ length: 16 }, (_, i) => (2.5 + i * 0.1).toFixed(1));
+const PCT = Array.from({ length: 21 }, (_, i) => i * 5);
+const SV = c => '<svg viewBox="0 0 48 48" width="30" height="30" fill="none" stroke="#1F3A5F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + c + '</svg>';
+const ICON = {
+  fc: SV('<path d="M14 20h18v18H14z" fill="#DCE3EE"/><path d="M14 20l6-5h18l-6 5M32 20l6-5v18l-6 5" fill="#C5CFE0"/><path d="M19 3v10M19 13l-3-4M19 13l3-4M27 3v10M27 13l-3-4M27 13l3-4"/>'),
+  wc: SV('<path d="M14 6C9 15 7 19 7 24a7 7 0 0014 0c0-5-2-9-7-18z" fill="#9DB6D8"/><path d="M26 22h16l-2 20H28z" fill="#DCE3EE"/><path d="M30 29h8v6h-8z"/>'),
+  agg: SV('<path d="M5 34l7-10 10 3 3 10-9 6z" fill="#B8C1D0"/><path d="M24 22l8-9 9 6-2 11-11 2z" fill="#D5DBE6"/><circle cx="36" cy="38" r="2" fill="#1F3A5F"/><circle cx="41" cy="33" r="1.6" fill="#1F3A5F"/><circle cx="30" cy="42" r="1.6" fill="#1F3A5F"/>'),
+  fm: SV('<ellipse cx="24" cy="12" rx="17" ry="6" fill="#DCE3EE"/><path d="M7 12v10c0 3 8 6 17 6s17-3 17-6V12"/><path d="M7 28v8c0 3 8 6 17 6s17-3 17-6v-8"/><path d="M14 31l3 8M22 33l1 8M30 33l-1 8" stroke="#8793A8"/>'),
+  dmax: SV('<circle cx="24" cy="24" r="14" fill="#DCE3EE"/><path d="M10 24h28M10 24l5-4M10 24l5 4M38 24l-5-4M38 24l-5 4"/>'),
+  slump: SV('<path d="M14 40h20L30 10H18z" fill="#DCE3EE"/><path d="M18 10h12M8 40h32"/><path d="M38 16v10M38 26l-2-3M38 26l2-3"/>'),
+  flask: SV('<path d="M19 6h10M21 6v12L10 38a3 3 0 003 5h22a3 3 0 003-5L27 18V6" fill="#DCE3EE"/><path d="M15 32h18" stroke="#8793A8"/>'),
+  ruler: SV('<path d="M6 16h36v16H6z" fill="#DCE3EE"/><path d="M12 16v6M18 16v9M24 16v6M30 16v9M36 16v6"/>'),
+  doc: SV('<path d="M12 5h18l8 8v30H12z" fill="#DCE3EE"/><path d="M30 5v8h8M17 22h16M17 28h16M17 34h10"/>')
+};
+const F = {
+  fcS: (id, label, req) => ({ id, label, t: 's', opts: FCL, unit: 'N/mm²', req }),
+};
+const PROJECT = [
+  ['company', 'نام شرکت / آزمایشگاه'], ['project', 'نام پروژه'], ['job', 'شماره کار'], ['date', 'تاریخ'], ['cls', 'مشخصه بتن (مثلاً C25)'], ['elem', 'محل مصرف بتن'], ['prep', 'تهیه‌کننده'],
+  ['mine', 'معدن سنگدانه'], ['cem', 'کارخانه سیمان'], ['water', 'منبع آب'], ['admsrc', 'منبع و نام تجاری افزودنی'],
+  ['consult', 'مشاور'], ['client', 'کارفرما'], ['contr', 'پیمانکار']
+];
+const FORMS = {
+  nat: [
+    { title: 'مقاومت بتن', icon: 'fc', fields: [
+      { id: 'stype', label: 'نوع نمونه مقاومت مشخصه', t: 's', opts: ['استوانه', 'مکعب'], def: 'استوانه' },
+      { id: 'cubef', label: 'ضریب تبدیل مکعبی به استوانه‌ای', t: 'n', hint: 'خالی = 0.80', show: v => v.stype === 'مکعب' },
+      { id: 'fc', label: 'مقاومت مشخصه fc', t: 's', opts: FCL, unit: 'N/mm²', req: 1 },
+      { id: 'hasdata', label: 'سابقه آماری پروژه مشابه', t: 's', opts: YN, def: 'خیر' },
+      { id: 'sdev', label: 'انحراف معیار s', t: 'n', unit: 'N/mm²', req: 1, show: v => v.hasdata === 'بله' },
+      { id: 'ntests', label: 'تعداد نمونه‌ها n', t: 'n', req: 1, show: v => v.hasdata === 'بله' },
+      { id: 'grade', label: 'رتبه کارگاه (جدول 2-3)', t: 's', opts: ['الف', 'ب', 'ج'], req: 1, show: v => v.hasdata !== 'بله' }
+    ] },
+    { title: 'سیمان و نسبت آب به سیمان', icon: 'wc', fields: [
+      { id: 'ccls', label: 'رده مقاومتی سیمان', t: 's', opts: [325, 425, 525], req: 1 },
+      { id: 'ctype', label: 'نوع سیمان', t: 's', opts: ['پرتلند تیپ 1', 'پرتلند تیپ 2', 'پرتلند تیپ 5', 'پرتلند پوزولانی', 'پرتلند سرباره‌ای', 'پرتلند آهکی'], req: 1 },
+      { id: 'sgc', label: 'چگالی سیمان', t: 'n', unit: 'g/cm³', hint: 'خالی = پیش‌فرض نوع' },
+      { id: 'wcman', label: 'w/c دلخواه', t: 'n', hint: 'خالی = خودکار از منحنی مقاومت' },
+      { id: 'wcmax', label: 'حداکثر w/c دوام', t: 'n', hint: 'خالی = بدون محدودیت' },
+      { id: 'cmin', label: 'حداقل مواد سیمانی', t: 'n', unit: 'kg/m³', hint: 'خالی = بدون محدودیت' },
+      { id: 'cmax', label: 'حداکثر مواد سیمانی', t: 'n', unit: 'kg/m³', hint: 'خالی = بدون محدودیت' },
+      { id: 'airi', label: 'هوای عمدی', t: 's', opts: [0, 1, 2, 3, 4, 5, 6, 7, 8], unit: '%', def: 0 }
+    ] },
+    { title: 'مشخصات حاکم سنگدانه', icon: 'fm', fields: [
+      { id: 'shape', label: 'شکل و بافت سنگدانه', t: 's', opts: ['گردگوشه', 'شکسته'], req: 1 },
+      { id: 'dmax', label: 'حداکثر اندازه Dmax', t: 's', opts: [9.5, 19, 25, 37.5], unit: 'mm', req: 1, ic: 'dmax' },
+      { id: 'curve', label: 'منحنی دانه‌بندی هدف', t: 's', opts: ['A (درشت)', 'ناحیه 1 (بین A و B)', 'B (متوسط)', 'ناحیه 2 (بین B و C)', 'C (ریز)'], req: 1 },
+      { id: 'sfm', label: 'مدول نرمی ماسه FM', t: 's', opts: FMS, def: '3.0', ic: 'fm' },
+      { id: 'sandov', label: 'درصد حجمی ماسه (دستی)', t: 'n', unit: '%', hint: 'خالی = از منحنی هدف' },
+      { id: 'wkb', label: 'کارایی (برای هوای ناخواسته)', t: 's', opts: ['زیاد', 'کم'], def: 'زیاد' }
+    ] },
+    { title: 'ماسه و شن', icon: 'agg', fields: [
+      { id: 'sgs', label: 'ماسه — چگالی SSD', t: 'n', req: 1 }, { id: 'abss', label: 'ماسه — جذب آب', t: 'n', unit: '%', dflt: 0 }, { id: 'mcs', label: 'ماسه — رطوبت کل', t: 'n', unit: '%', dflt: 0 },
+      { id: 'sgp', label: 'شن نخودی — چگالی SSD', t: 'n', req: 1 }, { id: 'absp', label: 'شن نخودی — جذب آب', t: 'n', unit: '%', dflt: 0 }, { id: 'mcp', label: 'شن نخودی — رطوبت کل', t: 'n', unit: '%', dflt: 0 },
+      { id: 'sga', label: 'شن بادامی — چگالی SSD', t: 'n', req: 1 }, { id: 'absa', label: 'شن بادامی — جذب آب', t: 'n', unit: '%', dflt: 0 }, { id: 'mca', label: 'شن بادامی — رطوبت کل', t: 'n', unit: '%', dflt: 0 },
+      { id: 'peap', label: 'سهم نخودی از درشت‌دانه', t: 's', opts: PCT, unit: '%', req: 1 },
+      { id: 'almp', label: 'سهم بادامی از درشت‌دانه', t: 's', opts: PCT, unit: '%', req: 1 },
+      { id: 'basis', label: 'مبنای درصد نخودی و بادامی', t: 's', opts: ['وزنی', 'حجمی'], def: 'وزنی' }
+    ] },
+    { title: 'کارایی، افزودنی و مواد جایگزین', icon: 'slump', fields: [
+      { id: 'slump', label: 'رده اسلامپ', t: 's', opts: ['S1', 'S2', 'S3', 'S4'], req: 1 },
+      { id: 'admred', label: 'کاهش آب با روان‌کننده', t: 's', opts: [0, 5, 10, 15, 20, 25, 30], unit: '%', def: 0 },
+      { id: 'dose', label: 'مصرف افزودنی شیمیایی', t: 'n', unit: '% وزن سیمان', dflt: 0 },
+      { id: 'admsg', label: 'چگالی افزودنی', t: 'n', dflt: 1.1 },
+      { id: 'fa', label: 'خاکستر بادی', t: 's', opts: [0, 5, 10, 15, 20, 25, 30, 33], unit: '%', def: 0 },
+      { id: 'sgfa', label: 'چگالی خاکستر بادی', t: 'n', dflt: 2.3 },
+      { id: 'sf', label: 'دوده سیلیسی', t: 's', opts: [0, 2, 4, 6, 8, 10, 11], unit: '%', def: 0 },
+      { id: 'sgsf', label: 'چگالی دوده سیلیسی', t: 'n', dflt: 2.2 },
+      { id: 'sfk1', label: 'خطر کربناتاسیون یا یخ‌زدگی بدون هوازا', t: 's', opts: YN, def: 'خیر' },
+      { id: 'kce', label: 'آب افزوده به ازای هر 10 kg سیمان بیش از 350', t: 's', opts: ['1.0', '1.5', '2.0'], def: '1.5', unit: 'kg' }
+    ] }
+  ],
+  aci: [
+    { title: 'مقاومت بتن', icon: 'fc', fields: [
+      { id: 'stype', label: 'نوع نمونه مقاومت مشخصه', t: 's', opts: ['استوانه', 'مکعب'], def: 'استوانه' },
+      { id: 'cubef', label: 'ضریب تبدیل مکعبی به استوانه‌ای', t: 'n', hint: 'خالی = 0.80', show: v => v.stype === 'مکعب' },
+      { id: 'fc', label: 'مقاومت مشخصه f′c', t: 's', opts: FCL, unit: 'MPa', req: 1 },
+      { id: 'hasdata', label: 'سابقه آماری (حداقل 15 نمونه)', t: 's', opts: YN, def: 'خیر' },
+      { id: 'sdev', label: 'انحراف معیار s', t: 'n', unit: 'MPa', req: 1, show: v => v.hasdata === 'بله' },
+      { id: 'ntests', label: 'تعداد نمونه‌ها n', t: 'n', req: 1, show: v => v.hasdata === 'بله' }
+    ] },
+    { title: 'کارایی و اندازه دانه', icon: 'slump', fields: [
+      { id: 'slump', label: 'اسلامپ هدف', t: 'n', unit: 'mm', req: 1, hint: '25 تا 175' },
+      { id: 'dmax', label: 'اندازه اسمی Dmax', t: 's', opts: [9.5, 12.5, 19, 25, 37.5, 50, 75], unit: 'mm', req: 1, ic: 'dmax' },
+      { id: 'aein', label: 'بتن هوادار', t: 's', opts: YN, def: 'خیر' },
+      { id: 'airt', label: 'هوای هدف (اگر هوادار و رده F0)', t: 'n', unit: '%', hint: 'خالی = 5', show: v => v.aein === 'بله' }
+    ] },
+    { title: 'دوام (رده مواجهه)', icon: 'wc', fields: [
+      { id: 'expS', label: 'سولفات', t: 's', opts: ['S0', 'S1', 'S2', 'S3-Opt1', 'S3-Opt2'], def: 'S0' },
+      { id: 'expF', label: 'یخبندان', t: 's', opts: ['F0', 'F1', 'F2', 'F3', 'F3-plain'], def: 'F0' },
+      { id: 'expW', label: 'تماس با آب', t: 's', opts: ['W0', 'W1', 'W2'], def: 'W0' },
+      { id: 'expC', label: 'خوردگی آرماتور', t: 's', opts: ['C0', 'C1', 'C2'], def: 'C0' },
+      { id: 'mincm', label: 'حداقل مواد سیمانی مشخصات', t: 'n', unit: 'kg/m³', dflt: 0, hint: 'خالی = ندارد' },
+      { id: 'sgc', label: 'چگالی سیمان', t: 'n', dflt: 3.15 }
+    ] },
+    { title: 'شرایط مؤثر بر آب', icon: 'flask', fields: [
+      { id: 'round', label: 'درشت‌دانه گردگوشه', t: 's', opts: YN, def: 'خیر' },
+      { id: 'msand', label: 'ماسه شکسته', t: 's', opts: YN, def: 'خیر' },
+      { id: 'adm', label: 'افزودنی کاهنده آب', t: 's', opts: ['ندارد', 'WRA', 'HRWRA'], def: 'ندارد' },
+      { id: 'dose', label: 'مصرف افزودنی', t: 'n', unit: '% وزن مواد سیمانی', dflt: 0 },
+      { id: 'admsg', label: 'چگالی افزودنی', t: 'n', dflt: 1.1 },
+      { id: 'temp', label: 'دمای بتن', t: 'n', unit: '°C', dflt: 23 },
+      { id: 'fa', label: 'خاکستر بادی', t: 's', opts: [0, 5, 10, 15, 20, 25, 30], unit: '%', def: 0 },
+      { id: 'sl', label: 'سرباره', t: 's', opts: [0, 10, 20, 30, 40, 50], unit: '%', def: 0 }
+    ] },
+    { title: 'درشت‌دانه (شن)', icon: 'agg', fields: [
+      { id: 'csg', label: 'چگالی SSD', t: 'n', req: 1 }, { id: 'cabs', label: 'جذب آب', t: 'n', unit: '%', dflt: 0 },
+      { id: 'crod', label: 'وزن واحد حجم خشک میل‌خورده', t: 'n', unit: 'kg/m³', req: 1 },
+      { id: 'cmc', label: 'رطوبت کل', t: 'n', unit: '%', dflt: 0 },
+      { id: 'bulkf', label: 'ضریب اصلاح حجم کپه‌ای', t: 'n', dflt: 1 },
+      { id: 'peap', label: 'سهم نخودی از درشت‌دانه', t: 's', opts: PCT, unit: '%', req: 1 },
+      { id: 'almp', label: 'سهم بادامی از درشت‌دانه', t: 's', opts: PCT, unit: '%', req: 1 }
+    ] },
+    { title: 'ماسه', icon: 'fm', fields: [
+      { id: 'fm', label: 'مدول نرمی FM', t: 's', opts: FMS, req: 1, ic: 'fm' },
+      { id: 'fsg', label: 'چگالی SSD', t: 'n', req: 1 }, { id: 'fabs', label: 'جذب آب', t: 'n', unit: '%', dflt: 0 }, { id: 'fmc', label: 'رطوبت کل', t: 'n', unit: '%', dflt: 0 }
+    ] }
+  ]
+};
+const METHOD = { aci: { name: 'ACI 211.1-22', sub: 'روش حجم مطلق — ویرایش 2022', calc: calcACI }, nat: { name: 'روش ملی طرح مخلوط بتن', sub: 'نشریه ض-479 مرکز تحقیقات ساختمان و مسکن', calc: calcNat } };
+let cur = null, last = null, mode = 'ssd';
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+function fieldHTML(f, val) {
+  let ctl;
+  if (f.t === 's') {
+    const o = (f.req ? '<option value="">— انتخاب —</option>' : '') + f.opts.map(x => '<option' + (String(val) === String(x) ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+    ctl = '<select id="f_' + f.id + '">' + o + '</select>';
+  } else ctl = '<input id="f_' + f.id + '" inputmode="decimal" autocomplete="off" value="' + esc(val ?? '') + '" placeholder="' + esc(f.hint || (f.dflt !== undefined ? 'پیش‌فرض ' + f.dflt : '')) + '">';
+  const ic = f.ic ? '<span class="mi">' + ICON[f.ic].replace('width="30" height="30"', 'width="18" height="18"') + '</span>' : '';
+  return '<div class="fld" data-f="' + f.id + '"><label for="f_' + f.id + '">' + ic + Lw(f.label) + '</label><div class="ctl">' + ctl + (f.unit ? '<span class="un">' + Lw(f.unit) + '</span>' : '') + '</div></div>';
+}
+function collect() {
+  const v = {};
+  FORMS[cur].forEach(c => c.fields.forEach(f => { const e = $('#f_' + f.id); if (!e) return; let x = e.value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace('٫', '.').replace(',', '.'); if (x === '' && f.dflt !== undefined) x = String(f.dflt); v[f.id] = x; }));
+  return v;
+}
+function renderForm() {
+  const saved = store.get('v_' + cur) || {};
+  let h = '';
+  FORMS[cur].forEach(c => {
+    h += '<section class="card"><h3>' + ICON[c.icon] + '<span>' + Lw(c.title) + '</span></h3>';
+    c.fields.forEach(f => { h += fieldHTML(f, saved[f.id] !== undefined ? saved[f.id] : (f.def !== undefined ? f.def : '')); });
+    h += '</section>';
+  });
+  $('#formBody').innerHTML = h;
+  updateVis();
+  $('#formBody').addEventListener('input', onChange); $('#formBody').addEventListener('change', onChange);
+}
+function onChange() { updateVis(); const v = collect(); store.set('v_' + cur, v); }
+function updateVis() {
+  const v = collect();
+  FORMS[cur].forEach(c => c.fields.forEach(f => { if (f.show) { const el = document.querySelector('[data-f="' + f.id + '"]'); if (el) el.style.display = f.show(v) ? '' : 'none'; } }));
+}
+function pick(m) {
+  cur = m; $('#fTitle').textContent = METHOD[m].name; $('#fSub').textContent = METHOD[m].sub;
+  renderForm(); show('sForm');
+}
+function run() {
+  const v = collect(); const miss = [];
+  document.querySelectorAll('.fld').forEach(e => e.classList.remove('bad'));
+  FORMS[cur].forEach(c => c.fields.forEach(f => {
+    const el = document.querySelector('[data-f="' + f.id + '"]'); if (!el || el.style.display === 'none') return;
+    if (f.req && v[f.id] === '') { miss.push(f.label); el.classList.add('bad'); }
+    if (f.t === 'n' && v[f.id] !== '' && isNaN(+v[f.id])) { miss.push(f.label + ' (عدد معتبر نیست)'); el.classList.add('bad'); }
+  }));
+  if (miss.length) { $('#err').innerHTML = '<b>این موارد را کامل کنید:</b><br>' + miss.map(Lw).join('<br>'); $('#err').style.display = 'block'; $('#err').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  $('#err').style.display = 'none';
+  if (cur === 'aei' ) { }
+  if (cur === 'aci') { const sl = +v.slump; if (sl < 25 || sl > 175) { /* warn in result */ } }
+  const hidden = {}; FORMS[cur].forEach(c => c.fields.forEach(f => { const el = document.querySelector('[data-f="' + f.id + '"]'); if (el && el.style.display === 'none') hidden[f.id] = 1; }));
+  if (hidden.hasdata === undefined && v.hasdata !== 'بله') { v.sdev = ''; v.ntests = ''; }
+  try { last = METHOD[cur].calc(v); } catch (e) { $('#err').innerHTML = 'خطا در محاسبه: ' + esc(e.message); $('#err').style.display = 'block'; return; }
+  last.v = v; showReport();
+}
+function projVals() { return store.get('proj') || {}; }
+function row(cells, cls) { return '<div class="r ' + (cls || '') + '">' + cells + '</div>'; }
+function showReport() {
+  const p = projVals(), o = last, v = o.v;
+  const dash = x => (x && String(x).trim()) ? Lw(x) : '—';
+  const sec = (t, ic) => '<div class="rt">' + (ic ? '<span class="ri">' + ICON[ic].replace('width="30" height="30"', 'width="14" height="14"') + '</span>' : '') + Lw(t) + '</div>';
+  const kv = (a, b) => '<div class="kv"><span class="k">' + Lw(a) + '</span><span class="vv">' + dash(b) + '</span></div>';
+  let h = '<div class="rh">' + Lw('گزارش طرح اختلاط بتن — ' + o.title) + '</div><div class="rc">' + dash(p.company) + '</div>';
+  h += '<div class="rb">' + sec('مشخصات پروژه و طرح') + '<div class="g2">' + kv('پروژه', p.project) + kv('مشخصه بتن', p.cls) + kv('شماره کار', p.job) + kv('تاریخ', p.date) + kv('محل مصرف', p.elem) + kv('رده اسلامپ / Dmax', (cur === 'nat' ? v.slump : v.slump + ' mm') + ' / ' + v.dmax + ' mm') + '</div></div>';
+  h += '<div class="rb">' + sec('پارامترهای انتخاب‌شده و دلیل انتخاب', 'fc') + '<div class="rows">' + row('<b>' + Lw('پارامتر') + '</b><b>' + Lw('مقدار') + '</b><b>' + Lw('واحد') + '</b><b>' + Lw('دلیل انتخاب') + '</b><b>' + Lw('مرجع') + '</b>', 'hd');
+  o.params.forEach(r => { h += row('<span class="c1">' + Lw(r[0]) + '</span><span class="c2">' + Lw(r[1]) + '</span><span class="c3">' + Lw(r[2]) + '</span><span class="c4">' + Lw(r[3]) + '</span><span class="c5">' + Lw(r[4]) + '</span>'); });
+  h += '</div></div>';
+  h += '<div class="rb">' + sec('وزن اجزای طرح برای یک مترمکعب بتن (kg)', 'wc') + '<div class="rows">' + row('<b>' + Lw('جزء') + '</b><b>' + Lw('وزن SSD') + '</b><b>' + Lw('مصرفی') + '</b><b>' + Lw('دلیل انتخاب') + '</b><b>' + Lw('مرجع') + '</b>', 'hd');
+  o.mix.forEach(r => { h += row('<span class="c1">' + Lw(r[0]) + '</span><span class="c2">' + f1(r[1], r[0].includes('افزودنی') ? 2 : 1) + '</span><span class="c3">' + f1(r[2], r[0].includes('افزودنی') ? 2 : 1) + '</span><span class="c4">' + Lw(r[3]) + '</span><span class="c5">' + Lw(r[4]) + '</span>', r[5] ? 'key' : ''); });
+  h += '</div></div>';
+  h += '<div class="rb">' + sec('کنترل‌ها', 'agg') + o.checks.map(c => kv(c[0], c[1])).join('') + (o.warns.length ? '<div class="warn">' + o.warns.map(Lw).join('<br>') + '</div>' : '') + '</div>';
+  h += '<div class="rb">' + sec('منابع مصالح') + '<div class="g2">' + kv('معدن سنگدانه', p.mine) + kv('کارخانه سیمان', p.cem) + kv('منبع آب', p.water) + kv('افزودنی', p.admsrc) + '</div></div>';
+  h += '<div class="rb">' + sec('طرف‌های قرارداد') + '<div class="g2">' + kv('مشاور', p.consult) + kv('کارفرما', p.client) + kv('پیمانکار', p.contr) + kv('تهیه‌کننده', p.prep) + '</div></div>';
+  h += '<div class="rn">' + Lw(o.notes) + '</div><div class="sig">' + Lw('تأییدکننده / امضا:') + '</div>';
+  $('#report').innerHTML = h;
+  drawChips(); show('sRes');
+}
+function drawChips() {
+  const s = last.sum, ssd = mode === 'ssd';
+  const items = [['آب', ssd ? s.W : s.bW, 'wc'], ['سیمان', s.CEM, 'wc'], ['سنگدانه کل', ssd ? s.AG : s.bFS + s.bCS, 'agg'], ['ماسه', ssd ? s.FS : s.bFS, 'fm'], ['نخودی', ssd ? s.pea : s.bpea, 'agg'], ['بادامی', ssd ? s.alm : s.balm, 'agg']];
+  $('#chips').innerHTML = items.map(i => '<div class="chip"><span class="ci">' + ICON[i[2]].replace('width="30" height="30"', 'width="22" height="22"') + '</span><span class="cl">' + Lw(i[0]) + '</span><span class="cv">' + f1(i[1], 1) + '</span><span class="cu">kg</span></div>').join('');
+  $('#extra').innerHTML = Lw('w/c: ' + f1(s.wcm, 3) + '   |   هوا: ' + f1(s.air, 1) + '%   |   وزن مخصوص: ' + f1(s.DENS, 0) + ' kg/m³') + (s.FA ? '<br>' + Lw('خاکستر بادی: ' + f1(s.FA, 1) + ' kg') : '') + (s.SL ? '<br>' + Lw((cur === 'nat' ? 'دوده سیلیسی: ' : 'سرباره: ') + f1(s.SL, 1) + ' kg') : '');
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+}
+function init() {
+  const p = projVals();
+  $('#projBody').innerHTML = PROJECT.map(([k, l]) => '<div class="fld"><label for="p_' + k + '">' + Lw(l) + '</label><div class="ctl"><input id="p_' + k + '" value="' + esc(p[k] || '') + '" autocomplete="off"></div></div>').join('');
+  $('#projBody').addEventListener('input', () => { const o = {}; PROJECT.forEach(([k]) => o[k] = $('#p_' + k).value); store.set('proj', o); });
+  $('#mAci').onclick = () => pick('aci'); $('#mNat').onclick = () => pick('nat');
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(b.dataset.back));
+  $('#bRun').onclick = run; $('#bEdit').onclick = () => show('sForm'); $('#bPrint').onclick = () => window.print();
+  $('#bClear').onclick = () => { if (confirm('ورودی‌های این روش پاک شود؟')) { store.set('v_' + cur, null); renderForm(); } };
+  document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; drawChips(); });
+  $('#bProj').onclick = () => $('#projBox').classList.toggle('open');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  show('sHome');
+}
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
