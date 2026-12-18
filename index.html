@@ -104,14 +104,22 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Gee
   <div id="seg"><button data-m="ssd">وزن طرح (SSD)</button><button data-m="wet">وزن مصرفی (رطوبت طبیعی)</button></div>
   <div class="chips" id="chips"></div><div id="extra"></div>
   <div id="report"></div>
-  <button class="btn" id="bPrint">ذخیره / چاپ PDF (A4)</button>
-  <p class="hint">در آیفون: بعد از زدن دکمه، با دو انگشت صفحه پیش‌نمایش را باز کنید (zoom) تا PDF شود، سپس «Save to Files».</p>
+  <div id="pdfLink" style="display:none;text-align:center;margin:6px 0;font-size:12px"></div>
+  <button class="btn" id="bPrint">ساخت و ذخیره PDF (A4)</button>
+  <p class="hint">بعد از ساخت PDF، از منوی اشتراک‌گذاری «Save to Files» (ذخیره در فایل‌ها) یا چاپ را بزنید.</p>
   <button class="btn alt" data-back="sHome">بازگشت به انتخاب روش</button>
 </div>
 <script>
 'use strict';
 // ===== helpers
 const PSI = 145.0377, LB = 0.593276;
+// ضریب پیش‌فرض تبدیل مقاومت مکعبی (150mm) به استوانه‌ای: میانگین جفت رده‌های EN 206 / Eurocode 2 (C20/25 تا C50/60 بین 0.78 و 0.83، میانگین ≈ 0.80)
+// و افزایش تدریجی در مقاومت‌های بالا (تا 0.90 در 100 MPa)
+function cubeFactor(cube) {
+  const x = +cube; if (!(x > 0)) return 0.8;
+  if (x <= 60) return 0.8;
+  return Math.min(0.9, 0.8 + (x - 60) * 0.1 / 40);
+}
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const num = x => (x === '' || x === null || x === undefined || isNaN(+x)) ? null : +x;
 const or = (x, d) => (num(x) === null ? d : +x);
@@ -138,7 +146,7 @@ const ACI = {
 };
 function calcACI(v) {
   const o = { params: [], mix: [], checks: [], warns: [] };
-  const fcc = v.stype === 'مکعب' ? v.fc * or(v.cubef, 0.8) : v.fc;
+  const fcc = v.stype === 'مکعب' ? v.fc * or(v.cubef, cubeFactor(v.fc)) : +v.fc;
   const fcpsi = fcc * PSI;
   const hasd = v.hasdata === 'بله' && or(v.ntests, 0) >= 15;
   const n = or(v.ntests, 30), s = or(v.sdev, 0);
@@ -188,6 +196,8 @@ function calcACI(v) {
   const DENS = W + CEM + FA + SL + CS + FS + ADM;
   const share = (+v.peap + +v.almp) > 0 ? +v.peap / (+v.peap + +v.almp) : 0;
   const pea = CS * share, alm = CS * (1 - share), bpea = bCS * share, balm = bCS * (1 - share);
+  if (+v.crod > 1900) o.warns.unshift('وزن واحد حجم میل‌خورده درشت‌دانه ' + f1(+v.crod, 0) + ' kg/m³ غیرعادی است (معمولاً 1400 تا 1800؛ نباید به چگالی دانه‌ها نزدیک شود). احتمالاً اشتباه ورودی است و باعث کم شدن ماسه شده');
+  if (CS + FS > 0 && FS / (CS + FS) < 0.30) o.warns.unshift('سهم ماسه ' + f1(FS / (CS + FS) * 100, 0) + '% از کل سنگدانه است (معمول 35 تا 50%): بتن زبر و جداشدگی‌پذیر می‌شود؛ وزن واحد حجم میل‌خورده، چگالی‌ها و FM را بازبینی کنید');
   if (VF <= 0) o.warns.push('حجم ماسه منفی شد؛ ورودی‌ها را بازبینی کنید');
   if (fm < 2.4 || fm > 3.0) o.warns.push('مدول نرمی ماسه خارج از محدوده جدول 5.3.6 (2.40 تا 3.00) است؛ با احتیاط استفاده شود');
   if (fcr > 7000) o.warns.push('f′cr بیش از 7000 psi است؛ جدول 5.3.4 کاربرد ندارد');
@@ -198,7 +208,7 @@ function calcACI(v) {
   const dstr = ae ? 'هوادار' : 'بدون هوا';
   o.title = 'ACI PRC-211.1-22 (روش حجم مطلق)';
   o.params = [
-    ['مقاومت f′c / f′cr', f1(fcc) + ' / ' + f1(fcrm), 'MPa', hasd ? 'با سابقه آماری (s و n): بزرگتر دو رابطه جدول 4.7.4.4' : 'بدون سابقه آماری: f′c + افزایش جدول 4.7.4.1 (f′c ' + (fcpsi < 3000 ? '< 3000 psi: +1000' : fcpsi <= 5000 ? '3000 تا 5000 psi: +1200' : '> 5000 psi: 1.1f′c + 700') + ')', 'جدول 4.7.4.1 و 4.7.4.4، ص 10'],
+    ['مقاومت f′c / f′cr', f1(fcc) + ' / ' + f1(fcrm), 'MPa', (v.stype === 'مکعب' ? 'مکعبی × ' + f1(or(v.cubef, cubeFactor(v.fc)), 3) + ' = استوانه‌ای؛ ' : '') + (hasd ? 'با سابقه آماری (s و n): بزرگتر دو رابطه جدول 4.7.4.4' : 'بدون سابقه آماری: f′c + افزایش جدول 4.7.4.1 (f′c ' + (fcpsi < 3000 ? '< 3000 psi: +1000' : fcpsi <= 5000 ? '3000 تا 5000 psi: +1200' : '> 5000 psi: 1.1f′c + 700') + ')'), 'جدول 4.7.4.1 و 4.7.4.4، ص 10'],
     ['اسلامپ', f1(slump, 0), 'mm', 'مقدار هدف پروژه؛ آب با درون‌یابی بین ردیف‌های جدول 5.3.3 خوانده شد', 'جدول 5.3.1 ص 14؛ جدول 5.3.3 ص 15'],
     ['اندازه اسمی Dmax', f1(dmax, 1), 'mm', 'بزرگترین اندازه اقتصادی که از 1/5 بعد قالب، 1/3 ضخامت دال و 3/4 فاصله آرماتورها بیشتر نباشد', 'بند 5.3.2 ص 14'],
     ['هوای کل', f1(air, 1), '%', ae ? 'بتن ' + dstr + (airF > 0 ? ': هوای لازم رده ' + v.expF : ': هدف کاربر') : 'بتن بدون هوا: هوای محبوس جدول 5.3.3 برای Dmax ' + f1(dmax, 1), 'جدول 5.3.3 ص 15؛ جدول 4.7.3.1 ص 9'],
@@ -211,10 +221,10 @@ function calcACI(v) {
     ['سیمان پرتلند', CEM, CEM, 'مواد سیمانی = آب ÷ w/cm = ' + f1(W) + ' ÷ ' + f1(wcm, 3) + (C > c1 + 0.01 ? ' (حداقل مشخصات حاکم شد)' : ''), 'بند 5.3.5 ص 16', 1],
     ['خاکستر بادی', FA, FA, 'جایگزین سیمان: ' + f1(or(v.fa, 0), 0) + '% وزن مواد سیمانی', 'جدول 5.3.3.1 ص 15', 0],
     ['سرباره', SL, SL, 'جایگزین سیمان: ' + f1(or(v.sl, 0), 0) + '% وزن مواد سیمانی', 'جدول 5.3.3.1 ص 15', 0],
+    ['ماسه', FS, bFS, 'در ACI ابتدا درشت‌دانه از حجم کپه‌ای محاسبه می‌شود و ماسه باقی‌مانده حجم مطلق است (' + f1(VF * 1000, 0) + ' dm³) × چگالی SSD ' + f1(+v.fsg, 3), 'بند 5.3.7 ص 16', 1],
     ['درشت‌دانه کل', CS, bCS, 'حجم کپه‌ای × وزن واحد حجم خشک × (1 + جذب ' + f1(+v.cabs, 1) + '%)', 'بند 5.3.6 ص 16', 1],
     ['شن نخودی', pea, bpea, 'سهم نخودی ' + f1(share * 100, 0) + '% از درشت‌دانه (درصد وزنی کاربر؛ ACI تقسیم‌بندی ندارد)', 'ورودی کاربر', 0],
     ['شن بادامی', alm, balm, 'سهم بادامی ' + f1((1 - share) * 100, 0) + '% از درشت‌دانه', 'ورودی کاربر', 0],
-    ['ماسه', FS, bFS, 'حجم باقی‌مانده در حجم مطلق (' + f1(VF * 1000, 0) + ' dm³) × چگالی SSD ' + f1(+v.fsg, 3), 'بند 5.3.7 ص 16', 1],
     ['افزودنی شیمیایی', ADM, ADM, 'مصرف ' + f1(or(v.dose, 0), 2) + '% وزن مواد سیمانی', 'ورودی کاربر', 0]
   ];
   o.sum = { W, bW, CEM, FA, SL, ADM, AG: CS + FS, FS, CS, pea, alm, bFS, bCS, bpea, balm, DENS, wcm, air, fcrm, fcc };
@@ -242,7 +252,7 @@ const NAT = {
 };
 function calcNat(v) {
   const o = { params: [], mix: [], checks: [], warns: [] };
-  const fcc = v.stype === 'مکعب' ? v.fc * or(v.cubef, 0.8) : +v.fc;
+  const fcc = v.stype === 'مکعب' ? v.fc * or(v.cubef, cubeFactor(v.fc)) : +v.fc;
   const usedStats = v.hasdata === 'بله';
   const n = or(v.ntests, 30);
   const Sstat = n < 30 ? or(v.sdev, 0) * (0.75 + Math.sqrt(2 / n)) : or(v.sdev, 0);
@@ -335,7 +345,7 @@ function calcNat(v) {
   o.notes = 'مرجع: روش ملی طرح مخلوط بتن، نشریه ض-479 مرکز تحقیقات ساختمان و مسکن، چاپ دوم 1388. مقادیر شکل‌ها از روی نمودار کتاب خوانده شده (دقت ±1 N/mm² و ±2 kg/m³). نتیجه برآورد اولیه برای نمونه آزمایشی است و باید با آزمایش اسلامپ و مقاومت تأیید شود.';
   return o;
 }
-
+if (typeof module !== 'undefined') module.exports = { calcACI, calcNat, cubeFactor };
 
 </script>
 <script>
@@ -371,7 +381,7 @@ const FORMS = {
   nat: [
     { title: 'مقاومت بتن', icon: 'fc', fields: [
       { id: 'stype', label: 'نوع نمونه مقاومت مشخصه', t: 's', opts: ['استوانه', 'مکعب'], def: 'استوانه' },
-      { id: 'cubef', label: 'ضریب تبدیل مکعبی به استوانه‌ای', t: 'n', hint: 'خالی = 0.80', show: v => v.stype === 'مکعب' },
+      { id: 'cubef', label: 'ضریب تبدیل مکعبی به استوانه‌ای', t: 'n', hint: 'خودکار', auto: 'cube', show: v => v.stype === 'مکعب' },
       { id: 'fc', label: 'مقاومت مشخصه fc', t: 's', opts: FCL, unit: 'N/mm²', req: 1 },
       { id: 'hasdata', label: 'سابقه آماری پروژه مشابه', t: 's', opts: YN, def: 'خیر' },
       { id: 'sdev', label: 'انحراف معیار s', t: 'n', unit: 'N/mm²', req: 1, show: v => v.hasdata === 'بله' },
@@ -420,7 +430,7 @@ const FORMS = {
   aci: [
     { title: 'مقاومت بتن', icon: 'fc', fields: [
       { id: 'stype', label: 'نوع نمونه مقاومت مشخصه', t: 's', opts: ['استوانه', 'مکعب'], def: 'استوانه' },
-      { id: 'cubef', label: 'ضریب تبدیل مکعبی به استوانه‌ای', t: 'n', hint: 'خالی = 0.80', show: v => v.stype === 'مکعب' },
+      { id: 'cubef', label: 'ضریب تبدیل مکعبی به استوانه‌ای', t: 'n', hint: 'خودکار', auto: 'cube', show: v => v.stype === 'مکعب' },
       { id: 'fc', label: 'مقاومت مشخصه f′c', t: 's', opts: FCL, unit: 'MPa', req: 1 },
       { id: 'hasdata', label: 'سابقه آماری (حداقل 15 نمونه)', t: 's', opts: YN, def: 'خیر' },
       { id: 'sdev', label: 'انحراف معیار s', t: 'n', unit: 'MPa', req: 1, show: v => v.hasdata === 'بله' },
@@ -492,10 +502,43 @@ function renderForm() {
     h += '</section>';
   });
   $('#formBody').innerHTML = h;
-  updateVis();
+  updateVis(); autoCube();
   $('#formBody').addEventListener('input', onChange); $('#formBody').addEventListener('change', onChange);
 }
-function onChange() { updateVis(); const v = collect(); store.set('v_' + cur, v); }
+function autoCube() {
+  const e = $('#f_cubef'), fc = $('#f_fc'); if (!e) return;
+  const x = fc ? parseFloat(fc.value.replace(',', '.')) : NaN;
+  e.placeholder = x > 0 ? 'خودکار: ' + cubeFactor(x).toFixed(2) + ' (قابل تغییر)' : 'خودکار از f′c (قابل تغییر)';
+}
+let pdfCache = null;
+async function sharePDF(file, blob) {
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); return true; }
+  return false;
+}
+function fallbackLink(blob, name) {
+  const u = URL.createObjectURL(blob), box = $('#pdfLink');
+  box.innerHTML = '<a href="' + u + '" target="_blank" download="' + name + '">باز کردن PDF در صفحه جدید</a><br><small>' + Lw('اگر باز شد، دکمه اشتراک‌گذاری مرورگر را بزنید و Save to Files را انتخاب کنید') + '</small>'; box.style.display = 'block';
+}
+async function savePDF() {
+  const b = $('#bPrint'), label = 'ساخت و ذخیره PDF (A4)'; b.disabled = true;
+  try {
+    if (!pdfCache || pdfCache.src !== last) {
+      b.textContent = 'در حال ساخت PDF ...';
+      await new Promise(r => setTimeout(r, 30));
+      const blob = await buildPDF(last, projVals(), last.v, cur);
+      const name = 'mix-design-' + (cur === 'aci' ? 'ACI' : 'national') + '.pdf';
+      pdfCache = { src: last, blob, name, file: new File([blob], name, { type: 'application/pdf' }), ready: false };
+      fallbackLink(blob, name);
+      b.textContent = 'PDF آماده شد — برای ذخیره/اشتراک بزنید'; pdfCache.ready = true; b.disabled = false;
+      try { if (await sharePDF(pdfCache.file, blob)) b.textContent = label; } catch (e) { /* مرورگر اجازه اشتراک خودکار نداد؛ با لمس بعدی انجام می‌شود */ }
+      b.disabled = false; return;
+    }
+    try { if (!(await sharePDF(pdfCache.file, pdfCache.blob))) { window.open(URL.createObjectURL(pdfCache.blob), '_blank'); } b.textContent = label; }
+    catch (e) { if (e.name !== 'AbortError') { fallbackLink(pdfCache.blob, pdfCache.name); alert('اشتراک‌گذاری ممکن نشد؛ از لینک «باز کردن PDF» زیر دکمه استفاده کنید.'); } }
+  } catch (e) { alert('خطا در ساخت PDF: ' + e.message); b.textContent = label; }
+  b.disabled = false;
+}
+function onChange() { updateVis(); autoCube(); const v = collect(); store.set('v_' + cur, v); }
 function updateVis() {
   const v = collect();
   FORMS[cur].forEach(c => c.fields.forEach(f => { if (f.show) { const el = document.querySelector('[data-f="' + f.id + '"]'); if (el) el.style.display = f.show(v) ? '' : 'none'; } }));
@@ -513,6 +556,7 @@ function run() {
     if (f.t === 'n' && v[f.id] !== '' && isNaN(+v[f.id])) { miss.push(f.label + ' (عدد معتبر نیست)'); el.classList.add('bad'); }
   }));
   if (miss.length) { $('#err').innerHTML = '<b>این موارد را کامل کنید:</b><br>' + miss.map(Lw).join('<br>'); $('#err').style.display = 'block'; $('#err').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (cur === 'aci' && +v.crod > 2200) { miss.push('وزن واحد حجم میل‌خورده ' + v.crod + ' غیرمنطقی است (معمولاً 1400 تا 1800 kg/m³)'); document.querySelector('[data-f="crod"]').classList.add('bad'); $('#err').innerHTML = '<b>ورودی نامعتبر:</b><br>' + miss.map(Lw).join('<br>'); $('#err').style.display = 'block'; $('#err').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   $('#err').style.display = 'none';
   if (cur === 'aei' ) { }
   if (cur === 'aci') { const sl = +v.slump; if (sl < 25 || sl > 175) { /* warn in result */ } }
@@ -547,7 +591,7 @@ function drawChips() {
   const s = last.sum, ssd = mode === 'ssd';
   const items = [['آب', ssd ? s.W : s.bW, 'wc'], ['سیمان', s.CEM, 'wc'], ['سنگدانه کل', ssd ? s.AG : s.bFS + s.bCS, 'agg'], ['ماسه', ssd ? s.FS : s.bFS, 'fm'], ['نخودی', ssd ? s.pea : s.bpea, 'agg'], ['بادامی', ssd ? s.alm : s.balm, 'agg']];
   $('#chips').innerHTML = items.map(i => '<div class="chip"><span class="ci">' + ICON[i[2]].replace('width="30" height="30"', 'width="22" height="22"') + '</span><span class="cl">' + Lw(i[0]) + '</span><span class="cv">' + f1(i[1], 1) + '</span><span class="cu">kg</span></div>').join('');
-  $('#extra').innerHTML = Lw('w/c: ' + f1(s.wcm, 3) + '   |   هوا: ' + f1(s.air, 1) + '%   |   وزن مخصوص: ' + f1(s.DENS, 0) + ' kg/m³') + (s.FA ? '<br>' + Lw('خاکستر بادی: ' + f1(s.FA, 1) + ' kg') : '') + (s.SL ? '<br>' + Lw((cur === 'nat' ? 'دوده سیلیسی: ' : 'سرباره: ') + f1(s.SL, 1) + ' kg') : '');
+  $('#extra').innerHTML = (last.warns.length ? '<div class="warn" style="margin-bottom:8px">' + last.warns.map(Lw).join('<br>') + '</div>' : '') + Lw('w/c: ' + f1(s.wcm, 3) + '   |   هوا: ' + f1(s.air, 1) + '%   |   وزن مخصوص: ' + f1(s.DENS, 0) + ' kg/m³') + (s.FA ? '<br>' + Lw('خاکستر بادی: ' + f1(s.FA, 1) + ' kg') : '') + (s.SL ? '<br>' + Lw((cur === 'nat' ? 'دوده سیلیسی: ' : 'سرباره: ') + f1(s.SL, 1) + ' kg') : '');
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
 }
 function init() {
@@ -556,7 +600,7 @@ function init() {
   $('#projBody').addEventListener('input', () => { const o = {}; PROJECT.forEach(([k]) => o[k] = $('#p_' + k).value); store.set('proj', o); });
   $('#mAci').onclick = () => pick('aci'); $('#mNat').onclick = () => pick('nat');
   document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(b.dataset.back));
-  $('#bRun').onclick = run; $('#bEdit').onclick = () => show('sForm'); $('#bPrint').onclick = () => window.print();
+  $('#bRun').onclick = run; $('#bEdit').onclick = () => show('sForm'); $('#bPrint').onclick = savePDF;
   $('#bClear').onclick = () => { if (confirm('ورودی‌های این روش پاک شود؟')) { store.set('v_' + cur, null); renderForm(); } };
   document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; drawChips(); });
   $('#bProj').onclick = () => $('#projBox').classList.toggle('open');
@@ -564,6 +608,144 @@ function init() {
   show('sHome');
 }
 document.addEventListener('DOMContentLoaded', init);
+
+'use strict';
+// ===== تولید PDF آفلاین: ترسیم گزارش روی بوم A4 (200dpi) و قرار دادن در PDF
+const FP = 'Tahoma,"Geeza Pro",Arial,sans-serif', FLAT = '-apple-system,"Helvetica Neue",Arial,sans-serif';
+const PERRE = /[\u0600-\u06FF]/;
+function loadIcon(svg) {
+  return new Promise(res => {
+    const s = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="30" height="30"', 'width="96" height="96"');
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  });
+}
+async function buildPDF(o, p, v, method) {
+  const DPI = 200, pt = DPI / 72, cm = DPI / 2.54;
+  const W = Math.round(21 * cm), H = Math.round(29.7 * cm);
+  const mT = 2 * cm, mB = 2 * cm, mR = 1.5 * cm, mL = 1 * cm;
+  const x1 = W - mR, cw = W - mR - mL;
+  const NAVY = '#1F3A5F', FAINT = '#C3CBD9', SEC = '#EDF0F6', GR = '#E6E9EF', KEYC = '#E1E8F3', OFF = '#FBFAF7', INK = '#1d2736', REFC = '#44546A';
+  const icons = {}; for (const k of ['fc', 'wc', 'agg', 'fm']) icons[k] = await loadIcon(ICON[k]);
+  const pages = []; let cv, ctx, y;
+  function newPage() { cv = document.createElement('canvas'); cv.width = W; cv.height = H; ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); pages.push(cv); y = mT; }
+  newPage();
+  function tokens(text) {
+    const words = String(text).split(/\s+/).filter(Boolean), out = [];
+    for (const w of words) { const lat = !PERRE.test(w); if (lat && out.length && out[out.length - 1].lat) out[out.length - 1].t += ' ' + w; else out.push({ t: w, lat }); }
+    const res = [];
+    for (const t of out) {
+      if (!t.lat) { res.push(t); continue; }
+      const m = t.t.match(/^(\(*)([\s\S]*?)(\)*)$/);
+      if (m[1]) res.push({ t: m[1], lat: false, op: 1 }); if (m[2]) res.push({ t: m[2], lat: true }); if (m[3]) res.push({ t: m[3], lat: false, cl: 1 });
+    }
+    return res;
+  }
+  function fontOf(tk, sz, bold) { return tk.lat ? (bold ? 'bold ' : '') + (Math.max(5, sz - 2) * pt) + 'px ' + FLAT : (bold ? 'bold ' : '') + (sz * pt) + 'px ' + FP; }
+  function measure(tk, sz, bold) { ctx.font = fontOf(tk, sz, bold); ctx.direction = tk.lat ? 'ltr' : 'rtl'; return ctx.measureText(tk.t).width; }
+  function layout(text, maxW, sz, bold) {
+    const tks = tokens(text), sp = 0.3 * sz * pt, lines = []; let line = [], lw = 0;
+    tks.forEach((tk, i) => {
+      tk.w = measure(tk, sz, bold);
+      const glue = (tk.cl) || (line.length && line[line.length - 1].op);
+      const add = (line.length && !glue ? sp : 0) + tk.w;
+      if (line.length && lw + add > maxW && !glue) { lines.push({ it: line, w: lw }); line = [tk]; lw = tk.w; }
+      else { line.push(tk); lw += add; }
+    });
+    if (line.length) lines.push({ it: line, w: lw });
+    if (!lines.length) lines.push({ it: [], w: 0 });
+    return { lines, sp };
+  }
+  const LH = sz => 1.24 * sz * pt;
+  function drawLines(L, xr, xl, top, sz, bold, color, align) {
+    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    L.lines.forEach((ln, i) => {
+      const base = top + i * LH(sz) + 1.1 * sz * pt;
+      let cur = align === 'center' ? (xr + xl) / 2 + ln.w / 2 : xr;
+      ln.it.forEach((tk, k) => {
+        const glue = tk.cl || (k > 0 && ln.it[k - 1].op);
+        if (k > 0 && !glue) cur -= L.sp;
+        cur -= tk.w; ctx.font = fontOf(tk, sz, bold); ctx.direction = tk.lat ? 'ltr' : 'rtl'; ctx.fillText(tk.t, cur, base);
+      });
+    });
+  }
+  // جدول: ستون‌ها از راست؛ rows: [{cells:[{t,sz,b,al,c}],bg}]
+  function box(title, icon, fr, rows) {
+    const pad = 0.075 * cm, titleH = 0.55 * cm;
+    const colW = fr.map(f => f * cw);
+    const meas = rows.map(r => {
+      let h = 0, xs = 0; const ls = [];
+      r.cells.forEach((c, i) => {
+        const span = c.span || 1; let w = 0; for (let k = 0; k < span; k++) w += colW[i + k] || 0;
+        const sz = c.sz || 8; const L = layout(c.t, w - 2 * pad, sz, c.b);
+        ls.push({ L, w, sz }); h = Math.max(h, L.lines.length * LH(sz) + 2 * pad * 0.7);
+      });
+      return { h: Math.max(h, 0.42 * cm), ls };
+    });
+    const total = titleH + meas.reduce((a, m) => a + m.h, 0);
+    if (y + total > H - mB) newPage();
+    ctx.fillStyle = SEC; ctx.fillRect(mL, y, cw, titleH);
+    const tL = layout(title, cw - 1.6 * cm, 9, true); drawLines(tL, x1 - pad, mL, y + (titleH - LH(9)) / 2, 9, true, NAVY, 'right');
+    if (icon && icons[icon]) ctx.drawImage(icons[icon], mL + 0.15 * cm, y + 0.07 * cm, titleH - 0.14 * cm, titleH - 0.14 * cm);
+    let yy = y + titleH;
+    rows.forEach((r, ri) => {
+      const m = meas[ri]; let xr = x1, ci = 0;
+      if (r.bg) { ctx.fillStyle = r.bg; ctx.fillRect(mL, yy, cw, m.h); }
+      r.cells.forEach((c, i) => {
+        const L = m.ls[i]; const xl = xr - L.w;
+        ctx.strokeStyle = FAINT; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xl, yy); ctx.lineTo(xl, yy + m.h); ctx.stroke();
+        drawLines(L.L, xr - pad, xl + pad, yy + pad * 0.7, L.sz, c.b, c.c || INK, c.al || 'right');
+        xr = xl;
+      });
+      ctx.strokeStyle = FAINT; ctx.beginPath(); ctx.moveTo(mL, yy); ctx.lineTo(x1, yy); ctx.stroke();
+      yy += m.h;
+    });
+    ctx.strokeStyle = FAINT; ctx.lineWidth = 2; ctx.strokeRect(mL, y, cw, yy - y);
+    y = yy + 0.14 * cm;
+  }
+  // سربرگ
+  const hh = 0.9 * cm;
+  ctx.fillStyle = NAVY; ctx.fillRect(mL, y, cw, hh);
+  drawLines(layout('گزارش طرح اختلاط بتن — ' + o.title, cw, 11, true), x1, mL, y + (hh - LH(11)) / 2, 11, true, '#fff', 'center'); y += hh + 0.1 * cm;
+  const cl = layout(p.company || '—', cw, 9, true); drawLines(cl, x1, mL, y, 9, true, NAVY, 'center'); y += LH(9) + 0.15 * cm;
+  const lab = t => ({ t, b: true, sz: 8, c: NAVY }), val = t => ({ t: (t && String(t).trim()) ? t : '—', sz: 9 });
+  const d = x => (x && String(x).trim()) ? x : '—';
+  box('مشخصات پروژه و طرح', null, [.14, .36, .14, .36], [
+    { cells: [lab('پروژه'), val(p.project), lab('مشخصه بتن'), val(p.cls)] },
+    { cells: [lab('شماره کار'), val(p.job), lab('تاریخ'), val(p.date)] },
+    { cells: [lab('محل مصرف'), val(p.elem), lab('رده اسلامپ / Dmax'), val((method === 'nat' ? v.slump : v.slump + ' mm') + ' / ' + v.dmax + ' mm')] }]);
+  const hd = a => ({ cells: a.map(t => ({ t, b: true, sz: 8, al: 'center', c: NAVY })), bg: GR });
+  const FR = [.19, .11, .06, .44, .20];
+  box('پارامترهای انتخاب‌شده و دلیل انتخاب', 'fc', FR, [hd(['پارامتر', 'مقدار', 'واحد', 'دلیل انتخاب', 'مرجع'])].concat(o.params.map(r => ({ cells: [{ t: r[0], b: true, sz: 8 }, { t: r[1], b: true, sz: 9, al: 'center' }, { t: r[2], sz: 8, al: 'center' }, { t: r[3], sz: 8 }, { t: r[4], sz: 6, c: REFC }] }))));
+  box('وزن اجزای طرح برای یک مترمکعب بتن (kg)', 'wc', FR, [hd(['جزء', 'وزن SSD', 'مصرفی', 'دلیل انتخاب', 'مرجع'])].concat(o.mix.map(r => { const dg = r[0].includes('افزودنی') ? 2 : 1; const bg = r[5] ? KEYC : null; return { bg, cells: [{ t: r[0], b: true, sz: 8 }, { t: f1(r[1], dg), b: true, sz: 9, al: 'center' }, { t: f1(r[2], dg), sz: 9, al: 'center' }, { t: r[3], sz: 8 }, { t: r[4], sz: 6, c: REFC }] }; })));
+  const crow = o.checks.map(c => ({ cells: [lab(c[0]), { t: c[1], sz: 9, b: true }] }));
+  if (o.warns.length) crow.push({ bg: '#FDF1EF', cells: [{ t: 'هشدار: ' + o.warns.join(' ؛ '), sz: 8, c: '#8A2A22', span: 2 }] });
+  box('کنترل‌ها', 'agg', [.3, .7], crow);
+  box('منابع مصالح', null, [.14, .36, .14, .36], [{ cells: [lab('معدن سنگدانه'), val(p.mine), lab('کارخانه سیمان'), val(p.cem)] }, { cells: [lab('منبع آب'), val(p.water), lab('افزودنی'), val(p.admsrc)] }]);
+  box('طرف‌های قرارداد', null, [.14, .36, .14, .36], [{ cells: [lab('مشاور'), val(p.consult), lab('کارفرما'), val(p.client)] }, { cells: [lab('پیمانکار'), val(p.contr), lab('تهیه‌کننده'), val(p.prep)] }]);
+  box('توضیحات', null, [1], [{ cells: [{ t: o.notes, sz: 6, c: REFC }] }]);
+  box('تأییدکننده', null, [1], [{ cells: [{ t: 'نام و امضا:', sz: 8 }] }, { cells: [{ t: ' ', sz: 10 }] }]);
+  // PDF
+  const enc = new TextEncoder(), parts = [], offs = []; let off = 0;
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); off += b.length; };
+  const n = pages.length, tot = 2 + 3 * n;
+  push('%PDF-1.4\n');
+  const obj = (id, body) => { offs[id] = off; push(id + ' 0 obj\n' + body + '\nendobj\n'); };
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [' + pages.map((_, i) => (3 + 3 * i) + ' 0 R').join(' ') + '] /Count ' + n + ' >>');
+  pages.forEach((c, i) => {
+    const b64 = c.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    const pid = 3 + 3 * i, cid = pid + 1, iid = pid + 2, content = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(pid, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>');
+    obj(cid, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+    offs[iid] = off; push(iid + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + c.width + ' /Height ' + c.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n'); push(bytes); push('\nendstream\nendobj\n');
+  });
+  const xr = off; let x = 'xref\n0 ' + (tot + 1) + '\n0000000000 65535 f \n';
+  for (let i = 1; i <= tot; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  push(x + 'trailer\n<< /Size ' + (tot + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+  return new Blob(parts, { type: 'application/pdf' });
+}
 
 </script>
 </body>
