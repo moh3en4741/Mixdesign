@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <style>
 :root{--navy:#1F3A5F;--navy2:#2E4C75;--gray:#6B7A90;--ink:#243044;--bg:#EFEEE9;--card:#F9F8F4;--line:rgba(31,58,95,.16);--soft:#E6E9EF}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -82,11 +82,13 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Gee
   .rn{font-size:6pt}.warn{font-size:8pt}.rb{break-inside:avoid}
 }
 .ar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.ar b{color:var(--navy);font-size:14px;display:block}.ar small{color:var(--gray);display:block;margin:2px 0 6px;font-size:11.5px}.ar .nums{font-size:12px;margin-bottom:8px}.ar .bt{display:flex;gap:6px}.ar .bt button{flex:1;border:0;border-radius:10px;padding:9px 4px;font:inherit;font-size:12.5px;background:var(--soft);color:var(--navy)}.ar .bt button.del{color:#8A2A22;background:#FDF1EF}.empty{text-align:center;color:var(--gray);padding:30px 10px;font-size:13px}
+.hero .bn{width:100%;max-width:520px;height:auto;border-radius:16px;display:block;margin:0 auto 10px;box-shadow:0 3px 12px rgba(31,58,95,.25)}
+.bnr{position:relative;container-type:inline-size;margin:0 0 10px;border-radius:12px;overflow:hidden;line-height:0}.bnr img{width:100%;height:auto;display:block}.bnr .ov{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.3;color:#1F3A5F;direction:rtl}.bnr .ov small{font-size:4.2cqw;color:#44546A}.bnr .ov b{font-size:11cqw;line-height:1.1;direction:ltr;font-family:-apple-system,Helvetica,Arial,sans-serif}.bnr .ov span{font-size:4.6cqw;font-weight:700;direction:ltr}.bnr .ov i{font-style:normal;font-size:3.5cqw;color:#44546A;margin-top:.5cqw;padding:0 1cqw}
 </style>
 </head>
 <body>
 <div id="sHome" class="screen">
-  <div class="hero"><img src="apple-touch-icon.png" alt=""><h1>طرح اختلاط بتن</h1><p>انتخاب روش، ورود مشخصات، دریافت وزن اجزا و گزارش PDF</p></div>
+  <div class="hero"><img class="bn" src="banner.jpg" alt=""><h1>طرح اختلاط بتن</h1><p>انتخاب روش، ورود مشخصات، دریافت وزن اجزا و گزارش PDF</p></div>
   <button class="mcard" id="mAci"><b><span class="lt" style="font-size:14px">ACI 211.1-22</span></b><span>روش حجم مطلق آیین‌نامه آمریکا — ویرایش 2022</span><br><span class="tag">آب، سیمان، شن، ماسه با اصلاح رطوبت</span></button>
   <button class="mcard" id="mNat"><b>روش ملی طرح مخلوط بتن ایران</b><span>نشریه ض-479 مرکز تحقیقات ساختمان و مسکن</span><br><span class="tag">ماسه، شن نخودی و شن بادامی جدا</span></button>
   <button class="mcard" id="mArc"><b>بایگانی طرح‌ها <span id="arcN"></span></b><span>باز کردن، اشتراک PDF و حذف طرح‌های ذخیره‌شده</span></button>
@@ -507,11 +509,13 @@ function renderForm() {
   let h = '';
   FORMS[cur].forEach(c => {
     h += '<section class="card"><h3>' + ICON[c.icon] + '<span>' + Lw(c.title) + '</span></h3>';
+    if (c.fields.some(f => f.id === 'slump')) h += '<div class="bnr"><img src="slump.jpg" alt=""><div class="ov" style="left:64%;top:45.7%;width:34%;height:45%"><small>اسلامپ هدف</small><b id="slBig">—</b><span id="slU"></span><i id="slTag"></i></div></div>';
+    if (c.fields.some(f => f.id === 'fc')) h += '<div class="bnr"><img src="strength.jpg" alt=""><div class="ov" style="left:52.8%;top:19.6%;width:45.5%;height:73.5%"><small>مقاومت فشاری مشخصه</small><b id="stBig">—</b><span id="stU"></span><i id="stTag"></i></div></div>';
     c.fields.forEach(f => { h += fieldHTML(f, saved[f.id] !== undefined ? saved[f.id] : (f.def !== undefined ? f.def : '')); });
     h += '</section>';
   });
   $('#formBody').innerHTML = h;
-  updateVis(); autoCube();
+  updateVis(); autoCube(); updBanners();
   $('#formBody').addEventListener('input', onChange); $('#formBody').addEventListener('change', onChange);
 }
 function autoCube() {
@@ -549,7 +553,20 @@ async function savePDF() {
   } catch (e) { stat('خطا: ' + e.message, 1); b.textContent = label; }
   b.disabled = false;
 }
-function onChange() { updateVis(); autoCube(); const v = collect(); store.set('v_' + cur, v); }
+function updBanners() {
+  const g = id => { const e = $('#f_' + id); return e ? e.value.trim().replace(',', '.') : ''; };
+  const sb = $('#slBig'); if (sb) {
+    const s = g('slump');
+    if (cur === 'aci') { const x = parseFloat(s); sb.textContent = x > 0 ? String(x) : '—'; $('#slU').textContent = x > 0 ? 'mm' : ''; $('#slTag').textContent = !(x > 0) ? 'مقدار را وارد کنید' : x <= 40 ? 'کارایی کم (سفت)' : x <= 90 ? 'کارایی متوسط' : x <= 150 ? 'کارایی زیاد (روان)' : 'بسیار روان'; }
+    else { sb.textContent = s || '—'; $('#slU').textContent = ''; $('#slTag').textContent = s ? 'رده ' + s + ' (S1 سفت‌تر ← S4 روان‌تر)' : 'رده را انتخاب کنید'; }
+  }
+  const fb = $('#stBig'); if (fb) {
+    const fc = parseFloat(g('fc')); fb.textContent = fc > 0 ? String(fc) : '—'; $('#stU').textContent = fc > 0 ? 'MPa' : '';
+    const cube = g('stype') === 'مکعب';
+    $('#stTag').textContent = !(fc > 0) ? 'f′c را انتخاب کنید' : cube ? 'مکعبی ← استوانه‌ای: ' + (fc * (parseFloat(g('cubef')) || cubeFactor(fc))).toFixed(1) : 'نمونه استوانه‌ای (28 روزه)';
+  }
+}
+function onChange() { updBanners(); updateVis(); autoCube(); const v = collect(); store.set('v_' + cur, v); }
 function updateVis() {
   const v = collect();
   FORMS[cur].forEach(c => c.fields.forEach(f => { if (f.show) { const el = document.querySelector('[data-f="' + f.id + '"]'); if (el) el.style.display = f.show(v) ? '' : 'none'; } }));
