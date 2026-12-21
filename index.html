@@ -82,8 +82,8 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Gee
   .rn{font-size:6pt}.warn{font-size:8pt}.rb{break-inside:avoid}
 }
 .ar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.ar b{color:var(--navy);font-size:14px;display:block}.ar small{color:var(--gray);display:block;margin:2px 0 6px;font-size:11.5px}.ar .nums{font-size:12px;margin-bottom:8px}.ar .bt{display:flex;gap:6px}.ar .bt button{flex:1;border:0;border-radius:10px;padding:9px 4px;font:inherit;font-size:12.5px;background:var(--soft);color:var(--navy)}.ar .bt button.del{color:#8A2A22;background:#FDF1EF}.empty{text-align:center;color:var(--gray);padding:30px 10px;font-size:13px}
-.hero .bn{width:100%;max-width:520px;height:auto;border-radius:16px;display:block;margin:0 auto 10px;box-shadow:0 3px 12px rgba(31,58,95,.25)}
-.bnr{position:relative;container-type:inline-size;margin:0 0 10px;border-radius:12px;overflow:hidden;line-height:0}.bnr img{width:100%;height:auto;display:block}.bnr .ov{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.3;color:#1F3A5F;direction:rtl}.bnr .ov small{font-size:4.2cqw;color:#44546A}.bnr .ov b{font-size:11cqw;line-height:1.1;direction:ltr;font-family:-apple-system,Helvetica,Arial,sans-serif}.bnr .ov span{font-size:4.6cqw;font-weight:700;direction:ltr}.bnr .ov i{font-style:normal;font-size:3.5cqw;color:#44546A;margin-top:.5cqw;padding:0 1cqw}
+.hero .bn{width:60%;max-width:320px;height:auto;border-radius:16px;display:block;margin:0 auto 10px;box-shadow:0 3px 12px rgba(31,58,95,.25)}
+.bnr{position:relative;container-type:inline-size;width:60%;min-width:210px;margin:0 auto 10px;border-radius:12px;overflow:hidden;line-height:0}.bnr img{width:100%;height:auto;aspect-ratio:3/2;display:block}.bnr .ov{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.3;color:#1F3A5F;direction:rtl}.bnr .ov small{font-size:4.4cqw;color:#44546A}.bnr .ov b{font-size:10.5cqw;line-height:1.1;direction:ltr;font-family:-apple-system,Helvetica,Arial,sans-serif}.bnr .ov span{font-size:4.6cqw;font-weight:700;direction:ltr}.bnr .ov i{font-style:normal;font-size:3.8cqw;color:#44546A;margin-top:.5cqw;padding:0 1cqw}
 </style>
 </head>
 <body>
@@ -510,6 +510,9 @@ function renderForm() {
   FORMS[cur].forEach(c => {
     h += '<section class="card"><h3>' + ICON[c.icon] + '<span>' + Lw(c.title) + '</span></h3>';
     if (c.fields.some(f => f.id === 'slump')) h += '<div class="bnr"><img src="slump.jpg" alt=""><div class="ov" style="left:64%;top:45.7%;width:34%;height:45%"><small>اسلامپ هدف</small><b id="slBig">—</b><span id="slU"></span><i id="slTag"></i></div></div>';
+    if (c.fields.some(f => f.id === 'fm' || f.id === 'sfm')) h += '<div class="bnr"><img src="sieve.jpg" alt=""><div class="ov" style="left:53.4%;top:35.5%;width:42.7%;height:49.6%"><small>مدول نرمی ماسه</small><b id="fmBig">—</b><span>FM</span><i id="fmTag"></i></div></div>';
+    if (c.fields.some(f => f.id === 'csg' || f.id === 'sgp')) h += '<div class="bnr"><img src="gravel.jpg" alt=""></div>';
+    if (c.fields.some(f => f.id === 'temp' || f.id === 'wcman')) h += '<div class="bnr"><img src="water.jpg" alt=""></div>';
     if (c.fields.some(f => f.id === 'fc')) h += '<div class="bnr"><img src="strength.jpg" alt=""><div class="ov" style="left:52.8%;top:19.6%;width:45.5%;height:73.5%"><small>مقاومت فشاری مشخصه</small><b id="stBig">—</b><span id="stU"></span><i id="stTag"></i></div></div>';
     c.fields.forEach(f => { h += fieldHTML(f, saved[f.id] !== undefined ? saved[f.id] : (f.def !== undefined ? f.def : '')); });
     h += '</section>';
@@ -560,6 +563,7 @@ function updBanners() {
     if (cur === 'aci') { const x = parseFloat(s); sb.textContent = x > 0 ? String(x) : '—'; $('#slU').textContent = x > 0 ? 'mm' : ''; $('#slTag').textContent = !(x > 0) ? 'مقدار را وارد کنید' : x <= 40 ? 'کارایی کم (سفت)' : x <= 90 ? 'کارایی متوسط' : x <= 150 ? 'کارایی زیاد (روان)' : 'بسیار روان'; }
     else { sb.textContent = s || '—'; $('#slU').textContent = ''; $('#slTag').textContent = s ? 'رده ' + s + ' (S1 سفت‌تر ← S4 روان‌تر)' : 'رده را انتخاب کنید'; }
   }
+  const mb = $('#fmBig'); if (mb) { const m = parseFloat(g('fm') || g('sfm')); mb.textContent = m > 0 ? m.toFixed(2) : '—'; $('#fmTag').textContent = !(m > 0) ? 'FM را انتخاب کنید' : m < 2.3 ? 'ماسه ریز (کمتر از 2.3)' : m <= 3.1 ? 'ماسه متوسط (2.3 تا 3.1)' : 'ماسه درشت (بیش از 3.1)'; }
   const fb = $('#stBig'); if (fb) {
     const fc = parseFloat(g('fc')); fb.textContent = fc > 0 ? String(fc) : '—'; $('#stU').textContent = fc > 0 ? 'MPa' : '';
     const cube = g('stype') === 'مکعب';
